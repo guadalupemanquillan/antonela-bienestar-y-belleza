@@ -75,12 +75,18 @@ def crear_usuario():
 def usuario_desde_variables(almacen):
     """Para servidores sin consola (Render gratis): si el servidor tiene PANEL_USUARIO y PANEL_CONTRASENA
     y ese usuario todavía no existe, lo crea. Si ya existe, no lo toca. La contraseña nunca se muestra."""
-    from .auth import hashear
+    from .auth import AuthError, hashear
     usuario = os.environ.get("PANEL_USUARIO", "").strip()
     contrasena = os.environ.get("PANEL_CONTRASENA", "")
     if not usuario or not contrasena or almacen.usuario(usuario):
         return False
-    almacen.guardar_usuario(usuario, hashear(contrasena))
+    try:
+        h = hashear(contrasena)
+    except AuthError as e:
+        # Una contraseña corta no puede tirar abajo la web: no se crea el usuario y se avisa en el registro.
+        print("No creé el usuario del panel: %s Cambiá PANEL_CONTRASENA en el servidor." % e)
+        return False
+    almacen.guardar_usuario(usuario, h)
     print("Creé el usuario del panel desde las variables del servidor.")
     return True
 

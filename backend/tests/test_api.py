@@ -227,3 +227,14 @@ class TestLinkDePrueba(unittest.TestCase):
         os.environ["PANEL_CONTRASENA"] = "otra-clave-larga-2"
         self.assertFalse(usuario_desde_variables(self.alm))
         self.assertTrue(coincide("una-clave-larga-1", self.alm.usuario("anto")["contrasena_hash"]))
+
+    def test_contrasena_corta_no_tira_la_web(self):
+        from app.servidor import usuario_desde_variables
+        os.environ["PANEL_USUARIO"] = "corta"
+        os.environ["PANEL_CONTRASENA"] = "corta"
+        try:
+            self.assertFalse(usuario_desde_variables(self.alm))
+            self.assertIsNone(self.alm.usuario("corta"))
+        finally:
+            os.environ.pop("PANEL_USUARIO", None)
+            os.environ.pop("PANEL_CONTRASENA", None)

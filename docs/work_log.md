@@ -149,3 +149,11 @@ Chronological record of all meaningful work. Each entry covers one infrastructur
 - git iniciado y subido al repo privado de Guada (rama main). Fuera del repo: `.env`, `data/`, `Contexto/folleto/` (pueden tener números personales), `*.zip`.
 - `render.yaml` (Blueprint, Docker, plan Free) para un link de prueba. Cambios: el servidor usa `PORT` si existe; `SITIO_PRUEBA=1` pone `noindex` y robots `Disallow: /`; ENCRYPTION_KEY que no es Fernet (la que genera Render) se deriva con SHA-256 si tiene 32+ caracteres; `PANEL_USUARIO`/`PANEL_CONTRASENA` crean el usuario al arrancar solo si no existe (Render gratis no tiene consola).
 - Seguridad: las variables del panel las carga Guada en Render (sync: false), nunca en el repo. 100 pruebas pasan.
+
+## 2026-12-01 — Publicado en Render (IT-10, link de prueba)
+- Guada creó la cuenta en Render con GitHub. Render estaba instalado solo en la organización No-Country: se instaló la app de Render en la cuenta personal, solo para este repositorio. Blueprint sin pedir tarjeta.
+- Primer servicio (`antonela-bienestar-y-belleza`, Blueprint "antonela"): **Failed**. Causa: `PANEL_CONTRASENA` con menos de 10 caracteres → `hashear` tiraba AuthError y el servidor salía con estado 1.
+- Segundo Blueprint ("AntonelaG") → servicio `antonela-bienestar-y-belleza-aqwe`, **Live**: https://antonela-bienestar-y-belleza-aqwe.onrender.com (web) y `/panel`.
+- **Arreglo en el código** (`backend/app/servidor.py`): una contraseña corta en las variables ya no tira abajo la web; no crea el usuario y deja un aviso en el registro. Prueba nueva en `tests/test_api.py`. 101 pruebas en verde. Pendiente de subir a GitHub (con OK de Guada).
+- **Verificación** (navegador integrado): web en celular (375 px) y escritorio: carga, precios y horario en vivo desde `/api/v1/publico`, sin desborde horizontal, sin errores en la consola. `X-Robots-Tag: noindex, nofollow` y robots `Disallow: /`. `/panel` muestra el login en celular y escritorio, sin errores. Login real: lo prueba Guada (el primer intento falló porque usó el nombre del Blueprint como usuario).
+- **Pendiente**: confirmar login del panel; borrar el servicio y Blueprint viejos que fallaban; recordar que en el plan gratis la base se borra al reiniciar y la primera visita tarda ~1 minuto.

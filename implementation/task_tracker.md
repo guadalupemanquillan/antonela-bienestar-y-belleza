@@ -23,14 +23,14 @@
 | IT-9 | IT | Conexión WhatsApp API (número nuevo) | M2 | blocked | no | no | Chip nuevo + verificación de Meta + servidor |
 | UJ-6 | UJ | Todo lo anterior por WhatsApp real | M2 | blocked | no | no | Depende de IT-9 |
 | UJ-7 | UJ | Equipo de contenido para Instagram | M3 | pending | no | no | Día 13: Radar, Guionista, Editora, Diseñadora (adaptado). Antonela aprueba antes de publicar |
-| UJ-8 | UJ | Página web mobile-first con su marca + Actualización | M4 | in_progress | yes | no | Web hecha (en `/`, datos en vivo, SEO local). Agente de Actualización hecho (novedades con aprobación). Falta: dominio, fotos reales, WhatsApp nuevo, publicar |
+| UJ-8 | UJ | Página web mobile-first con su marca + Actualización | M4 | in_progress | yes | no | Web hecha (en `/`, datos en vivo, SEO local). Agente de Actualización hecho (novedades con aprobación). Falta: dominio, fotos reales, WhatsApp nuevo. Publicada en Render como link de prueba |
 | UJ-9 | UJ | Jefe de web y SEO (Trelew, Google Maps) | M4 | completed | yes | no | Revisión semanal (cron apagado), SEO local en la web, guía de Google Maps en `skills/jefe_web/seo-local-trelew.md` |
 | UJ-13 | UJ | Antonela cierra o abre horarios por chat y la web se actualiza | M4 | completed | yes | no | Skill `cerrar-horarios`; no toca turnos dados, avisa |
 | UJ-14 | UJ | Promociones del día en la web, pedidas por chat | M4 | completed | yes | no | Skill `publicar-promo`; con OK; se van solas al vencer |
 | UJ-10 | UJ | Seguimiento post tratamiento | M5 | pending | no | no | Cron después de cada turno |
 | UJ-11 | UJ | Clientas que no vuelven | M5 | pending | no | no | Cron semanal; 30 días por defecto |
 | UJ-12 | UJ | Reseñas y recomendaciones | M5 | pending | no | no | |
-| IT-10 | IT | Docker + VPS Hostinger | M6 | in_progress | yes | no | Dockerfile + guía listos (`deployment/docs/deployment_guide.md`). Falta: VPS, repo en GitHub y dominio (Guada). Imagen sin probar local: Docker Desktop apagado |
+| IT-10 | IT | Docker + VPS Hostinger | M6 | in_progress | yes | no | Link de prueba en Render andando (01/12): https://antonela-bienestar-y-belleza-aqwe.onrender.com (web) y /panel. Falta: VPS + base real, dominio |
 | IT-14 | IT | Encender los crons: "Opera solo" | M6 | pending | no | no | Día 21. Uno por uno, después de 3 pruebas reales cada uno |
 | IT-15 | IT | Auditoría / chequeo de salud | M6 | pending | no | no | Día 16 |
 
