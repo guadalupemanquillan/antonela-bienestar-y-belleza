@@ -35,6 +35,14 @@ class TestArchivosDeLaWeb(unittest.TestCase):
         self.assertLess(len(datos), 3_000_000)
         self.assertNotIn(b"soun", datos)
 
+    def test_madera_y_laser_van_en_nuestros_equipos(self):
+        html = (WEB / "index.html").read_text(encoding="utf-8")
+        js = (WEB / "web.js").read_text(encoding="utf-8")
+        for f in ("herramientas-de-madera.jpg", "maquina-laser.jpg"):
+            self.assertNotIn("/web/fotos/" + f, html, f)     # ya no están en "Conocé el local"
+            self.assertIn("/web/fotos/" + f, js, f)          # están en "Nuestros equipos"
+            self.assertTrue((WEB / "fotos" / f).exists(), f)
+
     def test_la_portada_respeta_reducir_movimiento(self):
         css = (WEB / "web.css").read_text(encoding="utf-8")
         self.assertIn("prefers-reduced-motion: reduce) { .portada-video { display: none; }", css)
@@ -59,7 +67,7 @@ class TestFotoEnElContenido(unittest.TestCase):
     def test_la_gift_card_sugiere_su_foto(self):
         b = self.borrador("un carrusel de la gift card")
         self.assertIn("la foto de la gift card con el moño", b)
-        self.assertIn("Conocé el local", b)
+        self.assertIn("Conocé el local", b)   # la guía dice dónde encontrar la foto
         self.assertNotIn("Si tenés una foto tuya", b)
 
     def test_sin_foto_queda_la_guia_general(self):

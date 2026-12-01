@@ -86,8 +86,17 @@
       el("p", { texto: e[0] })
     ]));
   });
+  // equipos con foto real de Antonela (no están en la lámina)
+  [["Maderoterapia", "/web/fotos/herramientas-de-madera.jpg", "50% 45%"],
+   ["Depilación láser", "/web/fotos/maquina-laser.jpg", "62% 40%"]].forEach(function (e, i) {
+    grilla.appendChild(el("figure", { clase: "equipo revelar", style: "margin:0;--retraso:" + ((EQUIPOS.length + i) % 4 * 0.08) + "s" }, [
+      el("div", { clase: "equipo-foto real", role: "img", "aria-label": "Equipo de " + e[0],
+        style: "background-image:url('" + e[1] + "');background-size:cover;background-position:" + e[2] }),
+      el("p", { texto: e[0] })
+    ]));
+  });
   function recortar() {
-    document.querySelectorAll(".equipo-foto").forEach(function (f) {
+    document.querySelectorAll(".equipo-foto:not(.real)").forEach(function (f) {
       var lado = f.offsetWidth || 140, escala = lado / 236;
       f.style.backgroundSize = (1024 * escala) + "px auto";
       f.style.backgroundPosition = -(f.dataset.x * escala - lado / 2) + "px " + -(f.dataset.y * escala - lado / 2) + "px";

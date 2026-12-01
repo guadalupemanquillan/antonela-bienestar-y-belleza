@@ -219,4 +219,4 @@ Chronological record of all meaningful work. Each entry covers one infrastructur
 - **Security Check**: pass. Sin teléfono personal; textos con textContent; nada nuevo en la API salvo dos campos públicos vacíos.
 - **Tests**: `tests/test_legal.py` (4). Total 142 en verde.
 - **Para Guada**: los textos legales son una base; conviene que los mire un contador o abogado. Faltan de Antonela: habilitación municipal y un mail para pedidos de datos.
-
+- **Fotos de equipos (pedido de Guada, 01/12)**: las herramientas de maderoterapia y la máquina de depilación láser pasaron de "Conocé el local" a "Nuestros equipos" (mismo círculo que la lámina, con la foto real). "Conocé el local" queda con 4 fotos del lugar. 143 pruebas en verde.
