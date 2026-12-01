@@ -24,7 +24,7 @@ class TestArchivosDeLaWeb(unittest.TestCase):
 
     def test_fotos_livianas_y_sin_datos_ocultos(self):
         fotos = list((WEB / "fotos").glob("*.jpg"))
-        self.assertEqual(len(fotos), 4)
+        self.assertEqual(len(fotos), 6)
         for f in fotos:
             datos = f.read_bytes()
             self.assertLess(len(datos), 300_000, f.name)

@@ -20,7 +20,7 @@
       "volver_cada_dias": 30
     }
   ],
-  "_supuestos_servicios": "duracion_min 60 y volver_cada_dias 30 son supuestos (preguntas 2 y 8 originales).",
+  "_supuestos_servicios": "duracion_min 60: CONFIRMADO por Guada el 01/12/2026 (casi todos los tratamientos duran una hora; si alguno no, Antonela lo cambia). volver_cada_dias 30 sigue siendo supuesto (pregunta 8 original).",
   "packs": {
     "sesiones": [
       4,

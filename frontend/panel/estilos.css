@@ -172,3 +172,70 @@ body.oscuro .ficha { background: #1d1418; }
 @media (prefers-reduced-motion: reduce) {
   .trabajando .avatar::after, .trabajando .mini-equipo span, .ficha { animation: none; }
 }
+
+/* ---------- Equipo en vivo (arriba de Mi estética) ---------- */
+.vivo-cabeza { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin: 0 -16px 8px; padding: 10px 16px; background: var(--vidrio); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--borde); }
+.vivo-cabeza h1 { margin: 0; font-size: 26px; }
+.vivo-contador { margin: 0; font-size: 13px; color: var(--gris); display: flex; align-items: center; gap: 6px; }
+.vivo-contador .verde { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+.aviso-sim { margin: 6px 2px 0; padding: 8px 12px; border-radius: 12px; background: #F6E7C8; color: #7A5712; font-size: 13px; text-align: center; }
+.historias { display: flex; gap: 14px; overflow-x: auto; padding: 10px 2px 6px; scrollbar-width: none; }
+.historias::-webkit-scrollbar { display: none; }
+.historia { flex: 0 0 auto; width: 70px; background: none; border: 0; padding: 0; cursor: pointer; text-align: center; font: inherit; color: inherit; }
+.historia .aro { width: 64px; height: 64px; margin: 0 auto; border-radius: 50%; padding: 3px; display: grid; place-items: center;
+  background: conic-gradient(var(--rosa) calc(var(--p, 0) * 1%), var(--rosa-medio) 0); position: relative; }
+.historia.trabajando .aro { background: conic-gradient(var(--ok) calc(var(--p, 0) * 1%), #CFE9DC 0); }
+.historia.espera .aro { background: conic-gradient(#D9A441 calc(var(--p, 0) * 1%), #F6E7C8 0); }
+.historia.no_llega { opacity: .5; }
+.historia .aro .avatar { width: 56px; height: 56px; font-size: 18px; border: 2px solid var(--rosa-suave); }
+.historia .insignia { position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%); font-size: 9px; font-weight: 600; letter-spacing: .04em;
+  padding: 2px 6px; border-radius: 999px; background: #fff; color: var(--bordo); border: 1px solid var(--borde); white-space: nowrap; }
+.historia.trabajando .insignia { background: var(--ok); color: #fff; border-color: var(--ok); }
+.historia.espera .insignia { background: #D9A441; color: #fff; border-color: #D9A441; }
+.historia .n { display: block; font-size: 11px; margin-top: 8px; color: var(--texto); line-height: 1.2; }
+.historia[aria-pressed="true"] .n { color: var(--rosa); font-weight: 600; }
+.vivo-filtro { margin: 4px 2px 8px; font-size: 13px; color: var(--gris); display: flex; align-items: center; gap: 8px; }
+.vivo-filtro button { border: 0; background: none; color: var(--rosa); font: 600 13px Montserrat, system-ui, sans-serif; cursor: pointer; padding: 8px 4px; }
+.pulso { position: absolute; right: -1px; bottom: 1px; width: 13px; height: 13px; }
+.pulso::before, .pulso::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--ok); }
+.pulso::after { animation: ping 1.4s cubic-bezier(0, 0, .2, 1) infinite; }
+.pulso::before { border: 2px solid #fff; }
+@keyframes ping { 75%, 100% { transform: scale(2.2); opacity: 0; } }
+.vivo { display: flex; gap: 12px; padding: 14px; border-radius: 20px; margin-bottom: 10px; background: var(--vidrio); border: 1px solid var(--borde);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: border-color .3s, transform .3s; }
+.vivo.entra { animation: entrar .45s ease-out; }
+@keyframes entrar { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.vivo .foto-av { position: relative; flex: 0 0 auto; }
+.vivo .avatar { width: 44px; height: 44px; font-size: 15px; }
+.vivo .cuerpo { flex: 1; min-width: 0; }
+.vivo .quien-es { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--gris); }
+.vivo .quien-es b { color: var(--bordo); font-weight: 600; }
+.reloj { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; color: var(--gris); white-space: nowrap; }
+.vivo .que { margin: 4px 0 0; font-size: 15px; line-height: 1.35; color: var(--texto); }
+.traspaso { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; padding: 6px 10px; border-radius: 12px; font-size: 12px;
+  background: var(--rosa-suave); color: var(--bordo); border: 1px solid var(--borde); }
+.traspaso .flecha { color: var(--rosa); font-weight: 700; }
+.barrita { height: 3px; border-radius: 3px; background: var(--rosa-medio); overflow: hidden; margin-top: 10px; }
+.barrita i { display: block; height: 100%; width: var(--p, 35%); background: linear-gradient(90deg, var(--rosa), var(--bordo)); border-radius: 3px; transition: width .8s ease; }
+.barrita.sin-fin i { width: 35%; animation: deslizar 1.4s ease-in-out infinite; }
+@keyframes deslizar { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+.escribiendo { display: inline-flex; gap: 4px; margin-top: 8px; padding: 8px 12px; border-radius: 14px 14px 14px 4px; background: var(--rosa-suave); border: 1px solid var(--borde); }
+.escribiendo i { width: 6px; height: 6px; border-radius: 50%; background: var(--rosa); animation: tecleo 1.2s ease-in-out infinite; }
+.escribiendo i:nth-child(2) { animation-delay: .15s; }
+.escribiendo i:nth-child(3) { animation-delay: .3s; }
+.vivo.espera { border: 1.5px solid #D9A441; box-shadow: 0 8px 26px rgba(217, 164, 65, .18); flex-direction: column; }
+.vivo.espera .fila-av { display: flex; gap: 12px; }
+.vivo.espera .que { font-weight: 500; }
+.vivo.espera .botones { grid-template-columns: 1fr 1fr; }
+.vivo.espera .btn { min-height: 52px; font-size: 15px; }
+.vacio-vivo { text-align: center; color: var(--gris); font-size: 14px; padding: 18px 10px; }
+.sim { margin-top: 18px; font-size: 13px; min-height: 44px; }
+@media (prefers-reduced-motion: reduce) {
+  .pulso::after, .barrita.sin-fin i, .escribiendo i, .vivo.entra { animation: none; }
+}
+
+.vivo .foto-av { display: block; width: 44px; height: 44px; }
+.vivo .avatar .punto, .historia .avatar .punto { display: none; }
+.historia .pulso { right: 2px; bottom: 6px; }

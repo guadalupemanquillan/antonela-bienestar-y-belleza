@@ -23,6 +23,16 @@ Fotos reales que pasó Antonela el 01/12/2026. Están en la web, en "Conocé el 
 - gabinete-aparatologia: la foto del gabinete con los equipos
 - gift-card: la foto de la gift card con el moño
 - herramientas-de-madera: la foto de las herramientas de maderoterapia
+- sala-de-espera: la foto de la sala de espera con los sillones y el cartel Bienestar y Belleza
+- recepcion: la foto de la recepción con el corazón de luz rosa
+
+## Videos de Antonela
+
+Videos que pasó Antonela el 01/12/2026. Los tiene en su celular (no se suben a la web porque tienen sonido o una persona).
+
+- recepcion: recorrido por la recepción y la sala de espera (sin personas)
+- puerta: la puerta con la lista de servicios y el cartel de abierto (no usar el momento en que se lee el WhatsApp de la puerta)
+- llegada: la llegada desde el cartel de la calle hasta la recepción (cortarlo antes de que aparezca la persona en la recepción)
 
 ## Guía para carrusel
 
@@ -39,7 +49,7 @@ Antonela: podés cambiar estas líneas. Se copian tal cual debajo de las placas.
 ## Guía para reel
 
 - grabar: Celular en vertical, con luz de ventana de frente. Hablale a la cámara como a una clienta.
-- tomas: Podés intercalar tomas cortas del equipo o del local mientras hablás (sin clientas en cámara).
+- tomas: Podés intercalar tomas cortas del equipo o del local mientras hablás (sin clientas en cámara). Ya tenés tus videos de la recepción, de la puerta y de la llegada desde la calle: cortá la llegada antes de que aparezca la persona en la recepción, y en la puerta, que no se lea el WhatsApp.
 - subtitulos: En Canva o en Instagram, activá los subtítulos automáticos y revisalos antes de publicar.
 - foto_elegida: Para la tapa o para intercalar: {foto}. La tenés en tu web, en "Conocé el local" (mantené apretada la foto para guardarla).
 - tapa: Tapa del reel en Canva (1080 x 1920): el título en bordó #6E2A3A sobre rosa suave #FBE4EA, con tu logo.

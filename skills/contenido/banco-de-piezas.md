@@ -169,6 +169,7 @@ Si querés saber si es para vos, escribime y coordinamos tu evaluación.
 - meses: todos
 - palabras: resultados, resultado, progresivo
 - por_que: El folleto insiste en resultados progresivos y seguimiento: es la promesa honesta del local.
+- foto: recepcion
 
 ### Posteo
 Si alguna vez viste promesas de cambios de un día para el otro, desconfiá. En modelación facial y corporal los resultados son progresivos y dependen de la evaluación de cada persona. Por eso trabajamos con seguimiento: medimos, registramos y reevaluamos, para que veas tu proceso con datos y no con promesas.
@@ -249,7 +250,7 @@ La papada es una de las zonas frecuentes en rostro. Con criolipólisis trabajamo
 - meses: todos
 - palabras: cuidarse, cuidarte, bienestar, tiempo para vos
 - por_que: Habla al motivo de fondo de muchas clientas: darse un rato para ellas.
-- foto: gabinete-masajes
+- foto: sala-de-espera
 
 ### Posteo
 Cuidarte no es un capricho ni un lujo. Es tomarte un rato para vos, con alguien que te escucha, te evalúa y te acompaña. Cuidar tu cuerpo también es bienestar.

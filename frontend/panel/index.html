@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#E07A9B">
 <meta name="robots" content="noindex, nofollow">
 <title>Panel · Antonela Bienestar y belleza</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/estilos.css?v=est1">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600&family=Great+Vibes&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/estilos.css?v=vivo2">
 <link rel="icon" href="/static/logo-fondo-claro.jpg">
 </head>
 <body>
@@ -129,10 +129,24 @@
 
       <!-- MI ESTÉTICA (los agentes trabajando) -->
       <section class="pantalla" id="estetica" aria-label="Mi estética">
-        <h1>Mi estética</h1>
-        <p class="bajada">Tu equipo trabajando. Tocá a cualquiera para ver qué hace y qué hizo hoy.</p>
+        <div class="vivo-cabeza">
+          <div>
+            <h1>Equipo en vivo</h1>
+            <p class="vivo-contador" id="vivo-contador" aria-live="polite">Cargando…</p>
+          </div>
+          <button class="chip" id="vivo-pausa" type="button" aria-pressed="false">Pausar</button>
+        </div>
+        <p class="aviso-sim" id="aviso-sim" hidden>Simulación: nada de esto es real ni se guarda.</p>
+        <div class="historias" id="historias" aria-label="Tu equipo. Tocá a uno para ver solo lo suyo"></div>
+        <p class="vivo-filtro" id="vivo-filtro" hidden></p>
+        <div id="vivo-espera"></div>
+        <h2>Ahora</h2>
+        <div id="vivo-feed"></div>
+        <h2>Tu estética</h2>
+        <p class="bajada">Cada uno en su sala. Tocá a cualquiera para ver qué hace y qué hizo hoy.</p>
         <div class="resumen-estetica" id="resumen-estetica"></div>
         <div id="salas"></div>
+        <button class="btn suave sim" id="vivo-simular" type="button">Simular flujo en vivo</button>
       </section>
 
       <!-- MÁS -->
@@ -180,6 +194,6 @@
 
   <div class="aviso" id="aviso" role="status" hidden></div>
 </div>
-<script src="/static/app.js?v=est1"></script>
+<script src="/static/app.js?v=vivo2"></script>
 </body>
 </html>

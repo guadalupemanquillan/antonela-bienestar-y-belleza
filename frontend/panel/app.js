@@ -237,9 +237,117 @@
     return el("span", { clase: "avatar" + (grande ? " grande" : ""), "aria-hidden": "true", texto: iniciales(a.nombre) },
       [a.estado !== "no_llega" ? el("span", { clase: "punto" }) : null]);
   }
+  // ---------- Equipo en vivo (arriba de las salas) ----------
+  var vivo = { datos: null, desfase: 0, filtro: null, pausado: false, sim: null, vistos: {} };
+  function msDe(iso) {
+    var p = String(iso).split(/[-T: ]/);
+    return new Date(+p[0], +p[1] - 1, +p[2], +p[3] || 0, +p[4] || 0, +p[5] || 0).getTime();
+  }
+  function isoDe(ms) {
+    var d = new Date(ms), dos = function (n) { return String(n).padStart(2, "0"); };
+    return fechaISO(d) + "T" + dos(d.getHours()) + ":" + dos(d.getMinutes()) + ":" + dos(d.getSeconds());
+  }
+  function ahoraServidor() { return Date.now() - vivo.desfase; }   // la hora del servidor, aunque el celu tenga otra
+  function reloj(iso) {
+    var s = Math.max(0, Math.floor((ahoraServidor() - msDe(iso)) / 1000));
+    if (s >= 3600) return String(iso).slice(11, 16);
+    return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+  }
+  function relojEl(iso) { return el("span", { clase: "reloj", "data-iso": iso, texto: reloj(iso) }); }
+  function agentesDe(d) { var t = []; d.salas.forEach(function (s) { t = t.concat(s.agentes); }); return t; }
   function cargarEstetica() {
-    var salas = $("salas");
+    if (vivo.sim) { dibujarEstetica(vivo.sim.datos); return; }
     pedir("GET", "/estetica").then(function (d) {
+      vivo.desfase = Date.now() - msDe(d.ahora);
+      vivo.datos = d;
+      dibujarEstetica(d);
+    }).catch(function (e) { limpiar($("vivo-feed")).appendChild(vacio(e.message)); });
+  }
+  function dibujarEstetica(d) { dibujarVivo(d); dibujarSalas(d); }
+  function dibujarVivo(d) {
+    var todos = agentesDe(d), porId = {}, r = d.resumen, sim = !!vivo.sim;
+    todos.forEach(function (a) { porId[a.id] = a; });
+    var c = limpiar($("vivo-contador"));
+    if (r.trabajando) c.appendChild(el("span", { clase: "verde", "aria-hidden": "true" }));
+    c.appendChild(document.createTextNode((r.trabajando ? r.trabajando + " trabajando ahora" : "Nadie trabajando ahora") +
+      (r.esperan_ok ? " · " + r.esperan_ok + " esperan tu OK" : "")));
+    $("aviso-sim").hidden = !sim;
+    // historias: la cara de cada uno, con su anillo y su estado
+    var maximo = 1;
+    todos.forEach(function (a) { maximo = Math.max(maximo, a.cosas_hoy); });
+    var hist = limpiar($("historias"));
+    todos.slice().sort(function (a, b) { return (a.estado === "no_llega") - (b.estado === "no_llega"); }).forEach(function (a) {
+      var espera = a.para_aprobar > 0, clase = espera ? "espera" : a.estado;
+      var p = a.estado === "trabajando" || espera ? 100 : Math.round(a.cosas_hoy / maximo * 100);
+      var insignia = { trabajando: "En vivo", trabajo_hoy: a.cosas_hoy + " hoy", tranquilo: "Libre", no_llega: "Pronto" }[a.estado];
+      var b = el("button", { clase: "historia " + clase, type: "button", "aria-pressed": vivo.filtro === a.id ? "true" : "false",
+        "aria-label": a.nombre + ": " + (espera ? "espera tu OK" : textoEstado(a)) }, [
+        el("span", { clase: "aro", style: "--p:" + p }, [avatar(a),
+          a.estado === "trabajando" ? el("span", { clase: "pulso", "aria-hidden": "true" }) : null,
+          el("span", { clase: "insignia", texto: espera ? "Tu OK" : insignia })]),
+        el("span", { clase: "n", texto: a.nombre })]);
+      b.addEventListener("click", function () { vivo.filtro = vivo.filtro === a.id ? null : a.id; dibujarVivo(d); });
+      hist.appendChild(b);
+    });
+    var f = limpiar($("vivo-filtro"));
+    f.hidden = !vivo.filtro;
+    if (vivo.filtro && porId[vivo.filtro]) {
+      f.appendChild(document.createTextNode("Mostrando solo: " + porId[vivo.filtro].nombre));
+      f.appendChild(el("button", { type: "button", texto: "Ver todos", click: function () { vivo.filtro = null; dibujarVivo(d); } }));
+    }
+    var mostrar = function (id) { return !vivo.filtro || vivo.filtro === id; };
+    // lo que espera su OK: borde ámbar y botones grandes para el pulgar
+    var esp = limpiar($("vivo-espera"));
+    todos.forEach(function (a) {
+      if (!mostrar(a.id)) return;
+      a.esperando.forEach(function (x) {
+        var tipo = x.tipo === "instagram" ? "Para Instagram" : x.tipo === "web" ? "Para la web" : "Mensaje para una clienta";
+        esp.appendChild(el("article", { clase: "vivo espera" }, [
+          el("div", { clase: "fila-av" }, [el("span", { clase: "foto-av" }, [avatar(a)]), el("div", { clase: "cuerpo" }, [
+            el("div", { clase: "quien-es" }, [el("span", {}, [el("b", { texto: a.nombre }), document.createTextNode(" · espera tu OK")]), relojEl(x.creado)]),
+            el("p", { clase: "que", texto: tipo + ": " + x.resumen })])]),
+          el("div", { clase: "botones" }, [
+            el("button", { clase: "btn", type: "button", texto: "Aprobar", click: function () {
+              if (sim) { aviso("Es una simulación: no se aprobó nada."); return; }
+              var copiado = x.posteo ? copiar(x.posteo).then(function () { return true; }, function () { return false; }) : null;
+              pedir("POST", "/aprobaciones/" + x.id + "/aprobar", { texto_final: null }).then(function () { return copiado; })
+                .then(function (ok) { aviso(ok ? "Aprobado. Copié el texto del posteo: pegalo en Instagram." : "Aprobado."); cargarEstetica(); })
+                .catch(function (e) { aviso(e.message); });
+            } }),
+            el("button", { clase: "btn suave", type: "button", texto: "Corregir", click: function () {
+              if (sim) { aviso("Es una simulación: no hay nada para corregir."); return; }
+              ir("aprobar");
+            } })])]));
+      });
+    });
+    // el feed: lo que va pasando, lo más nuevo arriba
+    var feed = limpiar($("vivo-feed")), yaVisto = {}, hay = false, nuevos = {};
+    d.feed.forEach(function (x) {
+      if (!mostrar(x.agente) && !(x.pasa_a && mostrar(x.pasa_a.id))) return;
+      var a = porId[x.agente] || { nombre: x.nombre, puesto: "", estado: "tranquilo" };
+      var clave = x.agente + x.fecha + x.texto, primero = !yaVisto[x.agente];
+      yaVisto[x.agente] = true;
+      var trabajando = primero && a.estado === "trabajando" && x.texto.indexOf("Te dejó") !== 0;
+      var enVivo = primero && a.estado === "trabajando";
+      nuevos[clave] = true;
+      hay = true;
+      feed.appendChild(el("article", { clase: "vivo" + (vivo.vistos[clave] ? "" : " entra") }, [
+        el("span", { clase: "foto-av" }, [avatar(a), enVivo ? el("span", { clase: "pulso", "aria-hidden": "true" }) : null]),
+        el("div", { clase: "cuerpo" }, [
+          el("div", { clase: "quien-es" }, [el("span", {}, [el("b", { texto: a.nombre }), document.createTextNode(a.puesto ? " · " + a.puesto : "")]), relojEl(x.fecha)]),
+          el("p", { clase: "que", texto: x.texto }),
+          x.pasa_a ? el("span", { clase: "traspaso" }, [document.createTextNode(a.nombre), el("span", { clase: "flecha", texto: "➔", "aria-label": "le pasó a" }),
+            document.createTextNode(x.pasa_a.nombre)]) : null,
+          trabajando ? el("div", { clase: "barrita" + (x.progreso == null ? " sin-fin" : ""), style: x.progreso == null ? "" : "--p:" + x.progreso + "%" }, [el("i")]) : null,
+          trabajando ? el("span", { clase: "escribiendo", "aria-label": "trabajando" }, [el("i"), el("i"), el("i")]) : null])]));
+    });
+    vivo.vistos = nuevos;
+    if (!hay) feed.appendChild(el("p", { clase: "vacio-vivo", texto: vivo.filtro ? "Hoy todavía no hizo nada." :
+      "Hoy todavía no pasó nada. Cuando le pidas algo a tu equipo en el Chat, lo vas a ver acá en vivo." }));
+  }
+  function dibujarSalas(d) {
+    var salas = $("salas");
+    (function () {
       var r = d.resumen;
       limpiar($("resumen-estetica"));
       [r.armados + " de " + r.total + " en el equipo",
@@ -265,7 +373,7 @@
         salas.appendChild(el("section", { clase: "sala", "aria-label": s.nombre }, [
           el("h2", { texto: s.nombre }), el("p", { clase: "frase-sala", texto: s.frase }), puestos]));
       });
-    }).catch(function (e) { limpiar(salas).appendChild(vacio(e.message)); });
+    })();
   }
   function abrirFicha(a) {
     var f = limpiar($("ficha"));
@@ -293,10 +401,86 @@
   function cerrarFicha() { $("fondo-ficha").hidden = true; }
   $("fondo-ficha").addEventListener("click", function (e) { if (e.target === $("fondo-ficha")) cerrarFicha(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") cerrarFicha(); });
-  // Mientras Antonela mira su estética, se actualiza sola cada 30 segundos.
+  function mirandoEstetica() { return $("estetica").classList.contains("activa") && !document.hidden && token(); }
+  // Los relojes corren cada segundo; los datos se traen de nuevo cada 15 segundos (si no está en pausa).
   setInterval(function () {
-    if ($("estetica").classList.contains("activa") && $("fondo-ficha").hidden && !document.hidden && token()) cargarEstetica();
-  }, 30000);
+    if (!mirandoEstetica()) return;
+    document.querySelectorAll("#estetica .reloj[data-iso]").forEach(function (r) { r.textContent = reloj(r.dataset.iso); });
+  }, 1000);
+  setInterval(function () {
+    if (mirandoEstetica() && !vivo.pausado && !vivo.sim && $("fondo-ficha").hidden) cargarEstetica();
+  }, 15000);
+  $("vivo-pausa").addEventListener("click", function () {
+    vivo.pausado = !vivo.pausado;
+    this.textContent = vivo.pausado ? "Reanudar" : "Pausar";
+    this.setAttribute("aria-pressed", vivo.pausado ? "true" : "false");
+    aviso(vivo.pausado ? "Pausé la vista en vivo. Tu equipo sigue trabajando igual." : "La vista en vivo sigue.");
+    if (!vivo.pausado) cargarEstetica();
+  });
+
+  // ---------- Simulador: para ver la pantalla en movimiento (no toca nada real) ----------
+  var GUION_SIM = [
+    ["orquestador", "Recibió tu pedido y se lo pasó a Equipo de contenido", "contenido"],
+    ["contenido", "Radar: eligiendo el tema del día…"],
+    ["contenido", "Guionista: escribiendo el posteo con tu voz…"],
+    ["contenido", "Editora: revisando que no haya precios ni promesas…"],
+    ["contenido", "Diseñadora: armando las placas con tu marca…"],
+    ["contenido", "Te dejó algo para aprobar", null, "instagram", "Publicación del día (simulada)"],
+    ["orquestador", "Recibió tu pedido y se lo pasó a Jefe de web", "jefe_web"],
+    ["jefe_web", "Revisando tu web y cómo aparecés en Google…"],
+    ["orquestador", "Recibió tu pedido y se lo pasó a Actualización de la web", "actualizacion_web"],
+    ["actualizacion_web", "Preparando la promo para la web…"],
+    ["actualizacion_web", "Te dejó algo para aprobar", null, "web", "Promo de la semana (simulada)"]
+  ];
+  function pasoSim() {
+    var s = vivo.sim, d = s.datos, todos = agentesDe(d), porId = {};
+    todos.forEach(function (a) { porId[a.id] = a; });
+    var g = GUION_SIM[s.paso % GUION_SIM.length], a = porId[g[0]];
+    s.paso++;
+    if (!a) return;
+    var ahora = isoDe(ahoraServidor());
+    todos.forEach(function (x) { if (x.estado === "trabajando") x.estado = "trabajo_hoy"; });
+    a.estado = "trabajando";
+    a.cosas_hoy++;
+    s.seguidos = s.ultimo === a.id ? s.seguidos + 1 : 1;
+    s.ultimo = a.id;
+    var item = { agente: a.id, nombre: a.nombre, fecha: ahora, hora: ahora.slice(11, 16), texto: g[1],
+      pasa_a: g[2] && porId[g[2]] ? { id: g[2], nombre: porId[g[2]].nombre } : null, progreso: Math.min(100, s.seguidos * 20) };
+    if (g[3]) {
+      a.esperando.unshift({ id: -s.paso, tipo: g[3], resumen: g[4], creado: ahora, posteo: null });
+      a.para_aprobar++;
+      item.progreso = 100;
+    }
+    d.feed.unshift(item);
+    d.feed = d.feed.slice(0, 30);
+    d.resumen.trabajando = todos.filter(function (x) { return x.estado === "trabajando"; }).length;
+    d.resumen.esperan_ok = todos.reduce(function (n, x) { return n + x.para_aprobar; }, 0);
+    d.resumen.cosas_hoy++;
+    dibujarEstetica(d);
+  }
+  function pararSim() {
+    if (!vivo.sim) return;
+    clearInterval(vivo.sim.reloj);
+    vivo.sim = null;
+    $("vivo-simular").textContent = "Simular flujo en vivo";
+    cargarEstetica();
+  }
+  $("vivo-simular").addEventListener("click", function () {
+    if (vivo.sim) { pararSim(); return; }
+    if (!vivo.datos) { aviso("Esperá un segundo a que cargue tu equipo."); return; }
+    var copia = JSON.parse(JSON.stringify(vivo.datos));
+    copia.feed = [];
+    agentesDe(copia).forEach(function (a) {
+      if (a.estado !== "no_llega") { a.estado = "tranquilo"; a.cosas_hoy = 0; }
+      a.esperando = []; a.para_aprobar = 0;
+    });
+    copia.resumen.cosas_hoy = 0;
+    vivo.sim = { datos: copia, paso: 0, seguidos: 0, ultimo: null };
+    vivo.sim.reloj = setInterval(function () { if (!vivo.pausado && mirandoEstetica()) pasoSim(); }, 3000);
+    this.textContent = "Detener simulación";
+    window.scrollTo(0, 0);
+    pasoSim();
+  });
 
   // ---------- agenda ----------
   function moverDia(n) { var p = diaAgenda.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]); d.setDate(d.getDate() + n); diaAgenda = fechaISO(d); }

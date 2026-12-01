@@ -61,6 +61,29 @@ class TestEstetica(unittest.TestCase):
         self.assertEqual(a["contenido"]["estado"], "trabajo_hoy")
         self.assertEqual(a["contenido"]["cosas_hoy"], 1)
 
+    def test_equipo_en_vivo_feed_traspaso_y_lo_que_espera(self):
+        self.orq.atender("Contenido de hoy para Instagram")
+        d, a = self.agentes()
+        self.assertTrue(d["ahora"])
+        traspasos = [x for x in d["feed"] if x["pasa_a"]]
+        self.assertEqual(traspasos[0]["agente"], "orquestador")
+        self.assertEqual(traspasos[0]["pasa_a"], {"id": "contenido", "nombre": "Equipo de contenido"})
+        self.assertEqual(d["feed"][0]["agente"], "contenido")     # lo más nuevo arriba
+        [esp] = a["contenido"]["esperando"]
+        self.assertEqual(esp["tipo"], "instagram")
+        self.assertNotIn("TEXTO DEL POSTEO", esp["resumen"])      # resumen corto: el tema
+        self.assertLessEqual(len(esp["resumen"]), 160)
+        self.assertIn("Pellegrini 593", esp["posteo"])            # lo que se copia al aprobar
+        self.assertNotIn("PLACAS PARA CANVA", esp["posteo"])
+        self.assertNotIn("GUION PARA GRABAR", esp["posteo"])
+        self.assertEqual(d["resumen"]["esperan_ok"], 1)
+        self.assertEqual(a["orquestador"]["esperando"], [])
+
+    def test_el_feed_no_muestra_a_antonela_ni_al_sistema(self):
+        self.almacen.registrar_actividad("antonela", "aprobó", "aprobación #1")
+        d, _ = self.agentes()
+        self.assertFalse([x for x in d["feed"] if x["agente"] in ("antonela", "sistema")])
+
     def test_cuenta_la_tarea_automatica_de_hoy(self):
         agenda = AgendaAutomatica(cargar_crons(), self.almacen, tareas_del_sistema(self.orq))
         agenda.correr("jefe_web_semanal", a_mano=True)

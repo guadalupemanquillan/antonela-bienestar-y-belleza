@@ -193,3 +193,21 @@ Chronological record of all meaningful work. Each entry covers one infrastructur
 - **Pregunta para Antonela**: ¿hace maderoterapia? Si sí, se suma como servicio y como tema de contenido.
 - **Maderoterapia (confirmado por Guada, 01/12)**: Antonela hace maderoterapia. Se sumó una tarjeta "Maderoterapia" en Tratamientos de la web (solo: técnica manual con herramientas de madera, según la evaluación), la foto de la galería dice "Nuestras herramientas de maderoterapia", la descripción para Google la incluye, y una pieza nueva en el banco de contenido (carrusel "Maderoterapia: qué es", con la foto de las herramientas). Anotado en `Contexto/folleto-del-local.md` como dato fuera del folleto. **Precio, duración y zonas: PENDIENTE** (los carga Antonela; no se agregó a la lista de precios). 135 pruebas en verde.
 
+## 2026-12-01 — "Equipo en vivo" arriba de Mi estética (pedido de Guada)
+- **Plan**: Guada pegó un pedido de "Centro de mando en tiempo real". Eligió sumarlo a "Mi estética" del panel de Antonela, con sus datos reales y su marca (no una app aparte en React, ni fondo oscuro, ni fotos de personas de Unsplash).
+- **Work Done**:
+  - `backend/app/estetica.py`: `GET /api/v1/estetica` ahora trae `ahora`, `feed` (lo de hoy de los agentes, lo más nuevo arriba, con `pasa_a` cuando el Orquestador le pasa un pedido a otro), y por agente `esperando` (hasta 3, con resumen corto y, si es de Instagram, el texto del posteo para copiar) y `ultima`; `resumen.esperan_ok`.
+  - Panel: cabecera fija "Equipo en vivo" (cuántos trabajan, cuántos esperan tu OK, botón Pausar/Reanudar la vista), carrusel de caras con anillo y estado (En vivo / Tu OK / N hoy / Libre / Pronto; tocás uno y filtra), tarjetas ámbar con **Aprobar** (aprueba de verdad y copia el posteo) y **Corregir** (lleva a Aprobar), feed con punto verde que late, barra fina, "escribiendo…" y traspasos "Orquestador ➔ Equipo de contenido", relojes que corren cada segundo (hora del servidor) y recarga cada 15 s. Las salas siguen abajo.
+  - **Simulador** ("Simular flujo en vivo"): cada 3 s muestra traspasos, progreso y pedidos de aprobación con los agentes reales; cartel "Simulación: nada de esto es real ni se guarda"; sus botones no aprueban nada.
+  - Datos de Antonela: casi todos los tratamientos duran una hora (confirmado por Guada): `config/negocio.json` y la maderoterapia en `Contexto/folleto-del-local.md`.
+- **Verificación**: 375 px con servidor de prueba: cabecera, caras, tarjeta ámbar, feed y traspasos; simulación (y que sus botones no aprueban); Aprobar real desde la tarjeta deja la cola en 0. Sin errores en la consola.
+- **Security Check**: pass. Solo Antonela (login); aprobar usa la misma API y reglas de siempre; la simulación no llama a la API; textos con textContent; sin datos de clientas en el feed.
+- **Tests**: 2 nuevos en `tests/test_estetica.py`. Total 137 en verde.
+
+## 2026-12-01 — Más fotos y videos del local (pedido de Guada: "sutil, que no quede cargado")
+- **Fotos**: de 5 fotos de la recepción y la sala de espera se sumaron 2 a "Conocé el local" (sala de espera y recepción con el corazón). Se taparon con desenfoque el **número de WhatsApp pegado en la puerta** y el **código QR de WhatsApp** del mostrador; sin EXIF; menos de 180 KB. Las otras 3 eran casi iguales: no se suman para no cargar la web.
+- **Videos** (5 archivos = 3 distintos): ninguno va a la web. Recepción y puerta tienen **sonido** (no se pudo escuchar ni sacar sin ffmpeg); el de la llegada muestra **una persona** en la recepción. Quedan para el equipo de contenido (Antonela los tiene en el celu), con cuidados anotados en `skills/contenido/disenadora.md` (cortar antes de la persona; que no se lea el WhatsApp de la puerta).
+- Contenido: "Cuidarte no es un capricho" usa la sala de espera y "Desconfiá de los cambios exprés", la recepción.
+- **Pendiente**: la foto de la máquina de depilación láser (Alma Soprano Ice Platinum) llegó solo como imagen en el chat, sin archivo; además el servicio no figura en el folleto y en la puerta dice "depilación definitiva" (palabra que el contenido no usa). Se espera el archivo y la confirmación de Guada/Antonela.
+- 137 pruebas en verde.
+
