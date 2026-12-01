@@ -284,3 +284,23 @@ La maderoterapia es una técnica manual que se hace con herramientas de madera d
 - Parte de tu protocolo | La combinamos con otras técnicas cuando suma.
 - Resultados progresivos | Los cambios se van dando y los acompañamos con seguimiento.
 
+## pieza: depilacion-laser-como-es
+- titulo: Depilación láser: cómo la trabajamos
+- pilar: Tratamientos
+- molde: Cátedra
+- formato: carrusel
+- meses: todos
+- palabras: depilacion, laser, soprano, vello
+- por_que: Antonela hace depilación láser con su equipo Soprano Ice Platinum: conviene contarlo.
+- foto: maquina-laser
+
+### Posteo
+En Antonela · Bienestar y belleza hacemos depilación láser con el equipo Soprano Ice Platinum, de Alma. Antes de empezar hacemos una evaluación para armar tu plan, y la cantidad de sesiones se define ahí, según tu caso. Los resultados son progresivos y dependen de cada persona.
+
+### Placas
+- Depilación láser en el local | Te contamos cómo la trabajamos.
+- El equipo | Trabajamos con Soprano Ice Platinum, de Alma.
+- Primero, la evaluación | Antes de empezar vemos tu caso y armamos tu plan.
+- Por sesiones | El plan y la cantidad de sesiones se definen en la evaluación.
+- Resultados progresivos | Los cambios se van dando y los acompañamos con seguimiento.
+

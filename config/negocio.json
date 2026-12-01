@@ -74,7 +74,9 @@
     "instagram": "bienestarybellezaa",
     "whatsapp": "",
     "dominio": "",
-    "google_maps": ""
+    "google_maps": "",
+    "habilitacion": "",
+    "email_datos": ""
   },
-  "_contacto": "whatsapp: número NUEVO del sistema (nunca el personal); al cargarlo, 'Pedí tu turno' pasa solo de Instagram a WhatsApp. dominio: por ejemplo https://bienestarybelleza.com.ar (activa sitemap y enlace canónico). google_maps: enlace del Perfil de Empresa de Google cuando exista."
+  "_contacto": "habilitacion: número de habilitación municipal (sale en el pie de la web). email_datos: mail para pedidos de datos personales y arrepentimiento (nunca el número personal). whatsapp: número NUEVO del sistema (nunca el personal); al cargarlo, 'Pedí tu turno' pasa solo de Instagram a WhatsApp. dominio: por ejemplo https://bienestarybelleza.com.ar (activa sitemap y enlace canónico). google_maps: enlace del Perfil de Empresa de Google cuando exista."
 }

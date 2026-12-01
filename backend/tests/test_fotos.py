@@ -24,7 +24,7 @@ class TestArchivosDeLaWeb(unittest.TestCase):
 
     def test_fotos_livianas_y_sin_datos_ocultos(self):
         fotos = list((WEB / "fotos").glob("*.jpg"))
-        self.assertEqual(len(fotos), 6)
+        self.assertEqual(len(fotos), 7)
         for f in fotos:
             datos = f.read_bytes()
             self.assertLess(len(datos), 300_000, f.name)
@@ -73,6 +73,15 @@ class TestFotoEnElContenido(unittest.TestCase):
         self.assertIn("herramientas de maderoterapia", b)
         html = (WEB / "index.html").read_text(encoding="utf-8")
         self.assertIn("<h3>Maderoterapia</h3>", html)
+
+    def test_depilacion_laser_sin_prometer(self):
+        b = self.borrador("un carrusel de depilacion laser")
+        self.assertIn("Depilación láser", b)
+        self.assertIn("la foto del equipo de depilación láser", b)
+        self.assertNotIn("definitiva", b.lower())
+        html = (WEB / "index.html").read_text(encoding="utf-8")
+        self.assertIn("<h3>Depilación láser</h3>", html)
+        self.assertNotIn("definitiva", html.lower())
 
     def test_cada_foto_del_banco_existe(self):
         for p in self.equipo.banco:

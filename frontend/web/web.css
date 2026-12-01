@@ -341,3 +341,25 @@ h3 { font-size: 24px; }
 .portada > .bajar { z-index: 1; }
 @media (prefers-reduced-motion: reduce) { .portada-video { display: none; } }
 
+/* ---------- accesos rápidos y pie legal ---------- */
+.atajos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 520px; margin: 0 auto 46px; }
+.atajo { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 6px; min-height: 76px; border-radius: 18px;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(224,122,155,.35); color: #f3e3e8; text-decoration: none; font-size: 13px; }
+.atajo span { color: var(--rosa); font-size: 20px; }
+.atajo:hover { background: rgba(224,122,155,.16); }
+.pie-legal { max-width: 560px; margin: 26px auto 0; font-size: 12px; line-height: 1.6; color: #b9aaaf; }
+.pie-legal p { margin: 6px 0; }
+.pie-enlaces { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 8px; }
+.pie-enlaces button { background: none; border: 0; color: #e8c3cf; font: 12px var(--sans); text-decoration: underline; text-underline-offset: 3px;
+  cursor: pointer; padding: 10px 2px; min-height: 44px; }
+.pie-nota { opacity: .8; font-style: italic; }
+.ventana { width: min(92vw, 520px); max-height: 82vh; border: 1px solid var(--borde); border-radius: 24px; padding: 26px 22px 22px;
+  background: var(--nacar); color: var(--texto); box-shadow: 0 30px 80px rgba(110,42,58,.25); overflow-y: auto; }
+.ventana::backdrop { background: rgba(40,16,24,.45); backdrop-filter: blur(3px); }
+.ventana h2 { font-size: 30px; text-align: left; margin-bottom: 12px; }
+.ventana p, .ventana li { font-size: 15px; line-height: 1.55; }
+.ventana .boton { width: 100%; margin-top: 14px; }
+.letra-chica { font-size: 12px !important; color: var(--gris); }
+.lista-legal { padding-left: 20px; }
+.lista-legal li { margin-bottom: 8px; }
+

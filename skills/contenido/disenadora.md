@@ -25,6 +25,7 @@ Fotos reales que pasó Antonela el 01/12/2026. Están en la web, en "Conocé el 
 - herramientas-de-madera: la foto de las herramientas de maderoterapia
 - sala-de-espera: la foto de la sala de espera con los sillones y el cartel Bienestar y Belleza
 - recepcion: la foto de la recepción con el corazón de luz rosa
+- maquina-laser: la foto del equipo de depilación láser (Soprano Ice Platinum)
 
 ## Videos de Antonela
 

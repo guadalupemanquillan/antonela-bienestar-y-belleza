@@ -219,6 +219,21 @@
     });
     if (c.google_maps && /^https:\/\//.test(c.google_maps)) $("como-llegar").dataset.mapa = c.google_maps;
     if (ig) { $("instagram").href = ig; $("instagram").textContent = "@" + c.instagram; }
+    // pie legal: habilitación, contacto para datos y arrepentimiento, pautas reales
+    if (c.habilitacion) { $("pie-habilitacion").textContent = "Habilitación municipal: " + c.habilitacion; $("pie-habilitacion").hidden = false; }
+    var contactoChat = wa ? "https://wa.me/" + wa : ig;
+    if (contactoChat) $("escribinos").href = contactoChat;
+    var arrep = wa ? "https://wa.me/" + wa + "?text=" + encodeURIComponent("Hola! Quiero usar el botón de arrepentimiento. Mi nombre es: ... Fecha del pago: ... Qué pagué: ...") : ig;
+    if (arrep) $("arrepentirme").href = arrep;
+    if (c.email_datos) document.querySelectorAll(".contacto-datos").forEach(function (s) { s.textContent = "escribinos a " + c.email_datos; });
+    var lp = $("legal-pautas"), hayPautas = false;
+    while (lp.firstChild) lp.removeChild(lp.firstChild);
+    Object.keys(PAUTAS).forEach(function (tema) {
+      if (!datos.pautas[tema]) return;
+      hayPautas = true;
+      lp.appendChild(el("li", {}, [el("strong", { texto: PAUTAS[tema][0] + ": " }), document.createTextNode(datos.pautas[tema])]));
+    });
+    if (!hayPautas) lp.appendChild(el("li", { texto: "Escribinos y te contamos cómo reservar." }));
     if (c.direccion) {
       $("direccion").textContent = c.direccion + (c.ciudad ? " · " + c.ciudad : "");
       $("como-llegar").href = $("como-llegar").dataset.mapa ||
@@ -229,6 +244,20 @@
     var lista = $("lista-precios");
     while (lista.firstChild) lista.removeChild(lista.firstChild);
     lista.appendChild(el("p", { clase: "nota", texto: "Escribinos y te pasamos los valores." }));
+  });
+
+  // ---------- ventanitas legales ----------
+  document.querySelectorAll("[data-ventana]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var v = $(b.dataset.ventana);
+      if (v && v.showModal) v.showModal(); else if (v) v.setAttribute("open", "");
+    });
+  });
+  document.querySelectorAll(".ventana").forEach(function (v) {
+    v.addEventListener("click", function (ev) { if (ev.target === v && v.close) v.close(); });   // tocar afuera cierra
+    v.querySelectorAll("[data-cerrar]").forEach(function (b) {
+      b.addEventListener("click", function () { if (v.close) v.close(); else v.removeAttribute("open"); });
+    });
   });
 
   // ---------- contar los clics en "Pedí tu turno" y "La quiero" (sin datos de la persona) ----------

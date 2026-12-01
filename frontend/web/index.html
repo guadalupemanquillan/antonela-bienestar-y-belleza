@@ -13,7 +13,7 @@
 <link rel="icon" href="/web/logo-fondo-claro.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/web/web.css?v=fotos4">
+<link rel="stylesheet" href="/web/web.css?v=legal1">
 <!--DATOS-ESTRUCTURADOS-->
 </head>
 <body>
@@ -88,7 +88,7 @@
   <section class="seccion" id="tratamientos">
     <p class="antetitulo revelar">Servicios destacados</p>
     <h2 class="revelar">Tratamientos</h2>
-    <p class="bajada revelar">En Antonela · Bienestar y belleza, en Pellegrini 593, Trelew, trabajamos aparatología facial y corporal, masajes, criolipólisis, ultracavitación, masaje reductor, maderoterapia y drenaje linfático manual. Cada tratamiento se indica después de una evaluación: la indicación depende del tejido y del objetivo.</p>
+    <p class="bajada revelar">En Antonela · Bienestar y belleza, en Pellegrini 593, Trelew, trabajamos aparatología facial y corporal, masajes, criolipólisis, ultracavitación, masaje reductor, maderoterapia, drenaje linfático manual y depilación láser. Cada tratamiento se indica después de una evaluación: la indicación depende del tejido y del objetivo.</p>
     <div class="tarjetas" id="tarjetas-tratamientos">
       <article class="tratamiento revelar">
         <div class="tratamiento-interior">
@@ -132,6 +132,14 @@
           <span class="etiqueta">Cuerpo</span>
           <h3>Maderoterapia</h3>
           <p>Técnica manual con herramientas de madera de distintas formas. Se indica según la evaluación, como parte de tu protocolo.</p>
+        </div>
+      </article>
+      <article class="tratamiento revelar" style="--retraso:.4s">
+        <div class="tratamiento-interior">
+          <div class="tratamiento-icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/><circle cx="12" cy="12" r="2.5"/></svg></div>
+          <span class="etiqueta">Láser</span>
+          <h3>Depilación láser</h3>
+          <p>Con el equipo Soprano Ice Platinum, de Alma. El plan y la cantidad de sesiones se definen en la evaluación.</p>
         </div>
       </article>
     </div>
@@ -187,6 +195,10 @@
       <figure class="foto revelar" style="--retraso:.16s">
         <img src="/web/fotos/herramientas-de-madera.jpg" alt="Herramientas de maderoterapia ordenadas en su soporte" width="1050" height="1400" loading="lazy" decoding="async">
         <figcaption>Nuestras herramientas de maderoterapia</figcaption>
+      </figure>
+      <figure class="foto revelar" style="--retraso:.24s">
+        <img src="/web/fotos/maquina-laser.jpg" alt="Equipo de depilación láser Soprano Ice Platinum de Alma" width="902" height="999" loading="lazy" decoding="async">
+        <figcaption>Nuestro equipo de depilación láser</figcaption>
       </figure>
     </div>
     <p class="nota deslizar" aria-hidden="true">Deslizá para ver más →</p>
@@ -275,13 +287,57 @@
 </main>
 
 <footer class="pie">
+  <nav class="atajos" aria-label="Accesos rápidos">
+    <a class="atajo" data-turno href="https://www.instagram.com/bienestarybellezaa/" target="_blank" rel="noopener"><span aria-hidden="true">◷</span>Pedí tu turno</a>
+    <a class="atajo" href="#tratamientos"><span aria-hidden="true">✦</span>Ver tratamientos</a>
+    <a class="atajo" id="escribinos" href="https://www.instagram.com/bienestarybellezaa/" target="_blank" rel="noopener"><span aria-hidden="true">✉</span>Escribinos</a>
+  </nav>
   <img src="/web/logo-fondo-oscuro.jpg" alt="Logo de Antonela Bienestar y belleza" width="120" height="120">
   <p class="firma pie-firma"><span>Tu bienestar también se trabaja con criterio profesional</span></p>
-  <p class="pie-texto">Antonela · Bienestar y belleza · Pellegrini 593, Trelew, Chubut</p>
+  <div class="pie-legal">
+    <p>Antonela · Bienestar y belleza · Pellegrini 593, Trelew, Chubut</p>
+    <p id="pie-habilitacion" hidden></p>
+    <p class="pie-enlaces">
+      <button type="button" data-ventana="v-privacidad">Privacidad y datos</button><span aria-hidden="true">·</span>
+      <button type="button" data-ventana="v-turnos">Turnos y cancelaciones</button><span aria-hidden="true">·</span>
+      <button type="button" data-ventana="v-arrepentimiento">Botón de arrepentimiento</button>
+    </p>
+    <p class="pie-nota">Atención asistida por nuestro equipo virtual. Todo tratamiento requiere evaluación profesional presencial.</p>
+  </div>
 </footer>
+
+<!-- Ventanitas legales: se abren sin salir de la página -->
+<dialog class="ventana" id="v-privacidad" aria-labelledby="t-privacidad">
+  <h2 id="t-privacidad">Privacidad y datos personales</h2>
+  <p>Cuando nos escribís o reservás un turno, guardamos solo lo necesario para atenderte: tu nombre, tu teléfono, tus turnos y la ficha de tu tratamiento (por ejemplo, la evaluación, las medidas y el registro fotográfico, siempre con tu permiso).</p>
+  <p><strong>Tus datos de salud y de piel son confidenciales.</strong> Los usamos solo para tu tratamiento y tu seguimiento. No los vendemos ni los compartimos con nadie.</p>
+  <p>Nuestro equipo virtual nos ayuda a preparar las respuestas y los recordatorios, pero <strong>todo lo revisa Antonela</strong> antes de que te llegue.</p>
+  <p>Esta web no usa cookies para seguirte: solo contamos cuántas veces se toca "Pedí tu turno", sin saber quién fue. Las letras de la página se cargan desde Google Fonts.</p>
+  <p>Podés pedir ver, corregir o borrar tus datos cuando quieras: <span class="contacto-datos">escribinos por Instagram a @bienestarybellezaa</span>.</p>
+  <p class="letra-chica">El titular de los datos personales tiene la facultad de ejercer el derecho de acceso a los mismos en forma gratuita a intervalos no inferiores a seis meses, salvo que se acredite un interés legítimo al efecto conforme lo establecido en el artículo 14, inciso 3 de la Ley N° 25.326. La Agencia de Acceso a la Información Pública, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.</p>
+  <button type="button" class="boton" data-cerrar>Entendido</button>
+</dialog>
+
+<dialog class="ventana" id="v-turnos" aria-labelledby="t-turnos">
+  <h2 id="t-turnos">Turnos y cancelaciones</h2>
+  <ul class="lista-legal" id="legal-pautas">
+    <li>Escribinos y te contamos cómo reservar.</li>
+  </ul>
+  <p>Cada tratamiento empieza con una evaluación: el plan y la cantidad de sesiones se definen ahí. Los resultados son progresivos y dependen de cada persona.</p>
+  <button type="button" class="boton" data-cerrar>Entendido</button>
+</dialog>
+
+<dialog class="ventana" id="v-arrepentimiento" aria-labelledby="t-arrepentimiento">
+  <h2 id="t-arrepentimiento">Botón de arrepentimiento</h2>
+  <p>Si pagaste algo a distancia (por ejemplo, una seña o una gift card por transferencia), tenés <strong>10 días corridos</strong> desde el pago para arrepentirte, sin dar motivos y sin costo.</p>
+  <p>Escribinos con tu nombre, la fecha del pago y qué pagaste. Te respondemos con un número de trámite.</p>
+  <p class="letra-chica">Si el servicio ya se hizo, no corresponde el arrepentimiento. Lo de los turnos y las señas está en "Turnos y cancelaciones".</p>
+  <a class="boton" id="arrepentirme" href="https://www.instagram.com/bienestarybellezaa/" target="_blank" rel="noopener">Quiero arrepentirme</a>
+  <button type="button" class="boton fantasma" data-cerrar>Cerrar</button>
+</dialog>
 
 <a class="turno-flotante" data-turno href="https://www.instagram.com/bienestarybellezaa/" target="_blank" rel="noopener">Pedí tu turno</a>
 
-<script src="/web/web.js?v=fotos4"></script>
+<script src="/web/web.js?v=legal1"></script>
 </body>
 </html>

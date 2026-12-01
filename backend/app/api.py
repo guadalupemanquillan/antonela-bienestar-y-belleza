@@ -447,7 +447,8 @@ def datos_publicos(almacen):
     servicios = almacen.servicios()
     nombres = {s["id"]: s["nombre"] for s in servicios}
     crudo = contacto_negocio()
-    contacto = {k: crudo.get(k, "") for k in ("marca", "direccion", "ciudad", "instagram", "whatsapp", "dominio", "google_maps")}
+    contacto = {k: crudo.get(k, "") for k in ("marca", "direccion", "ciudad", "instagram", "whatsapp", "dominio", "google_maps",
+                                              "habilitacion", "email_datos")}
     servicios = [{"nombre": s["nombre"], "precio": s["precio"], "duracion_min": s["duracion_min"]} for s in servicios]
     packs = [{"servicio": nombres[p["servicio_id"]], "sesiones": p["sesiones"], "descuento_pct": p["descuento_pct"]}
              for p in almacen.packs() if p["servicio_id"] in nombres]
@@ -479,7 +480,7 @@ def cabecera_seo(datos):
         "@context": "https://schema.org", "@type": "BeautySalon",
         "name": c.get("marca") or "Antonela · Bienestar y belleza",
         "description": "Estética en Trelew: modelación facial y corporal, aparatología, masajes, criolipólisis, "
-                       "ultracavitación, masaje reductor, maderoterapia y drenaje linfático manual.",
+                       "ultracavitación, masaje reductor, maderoterapia, drenaje linfático manual y depilación láser.",
         "image": [base + "/web/logo-fondo-claro.jpg", base + "/web/fotos/gabinete-masajes.jpg",
                   base + "/web/fotos/gabinete-aparatologia.jpg"],
         "address": {"@type": "PostalAddress", "streetAddress": c.get("direccion", ""),
