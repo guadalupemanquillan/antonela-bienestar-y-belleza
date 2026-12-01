@@ -479,8 +479,9 @@ def cabecera_seo(datos):
         "@context": "https://schema.org", "@type": "BeautySalon",
         "name": c.get("marca") or "Antonela · Bienestar y belleza",
         "description": "Estética en Trelew: modelación facial y corporal, aparatología, masajes, criolipólisis, "
-                       "ultracavitación, masaje reductor y drenaje linfático manual.",
-        "image": base + "/web/logo-fondo-claro.jpg",
+                       "ultracavitación, masaje reductor, maderoterapia y drenaje linfático manual.",
+        "image": [base + "/web/logo-fondo-claro.jpg", base + "/web/fotos/gabinete-masajes.jpg",
+                  base + "/web/fotos/gabinete-aparatologia.jpg"],
         "address": {"@type": "PostalAddress", "streetAddress": c.get("direccion", ""),
                     "addressLocality": "Trelew", "addressRegion": "Chubut", "addressCountry": "AR"},
         "areaServed": {"@type": "City", "name": "Trelew"},

@@ -178,3 +178,18 @@ Chronological record of all meaningful work. Each entry covers one infrastructur
 - **Verificación**: servidor de prueba con base temporal, 375 px: pedí el contenido del día → Orquestador y Equipo de contenido "Trabajando ahora", "1 para vos"; la ficha muestra "17:47 Te dejó algo para aprobar" y el botón lleva a Aprobar. Sin errores nuevos en la consola.
 - **Security Check**: pass. Endpoint con login y solo lectura; la actividad no tiene datos de clientas (prueba incluida); todo con textContent.
 - **Tests**: `tests/test_estetica.py` (6). Total 127 en verde con `.venv`.
+
+## 2026-12-01 — Fotos y video reales del local (pedido de Guada)
+- **Plan**: aprobado por Guada ("Sí, sumalas"). Después pasó un video corto del local para usar de fondo.
+- **Work Done**:
+  - 4 fotos de Antonela en `frontend/web/fotos/` (gabinete de masajes, gabinete con equipos, herramientas de madera, gift card): achicadas (máx. 1400 px, menos de 150 KB) y **sin datos ocultos** (EXIF/ubicación). La gift card se **recortó por arriba de la línea de contacto** porque mostraba el número de WhatsApp personal; el original no se guarda.
+  - Web: sección nueva **"Conocé el local"** (galería que se desliza en el celular y grilla de 3 en la compu), foto de la gift card en "Gift card" y fotos en los datos para Google (JSON-LD).
+  - **Video de fondo** en la portada (`frontend/web/video/recorrido-del-local.mp4`, 7,5 s, 1,5 MB, recorrido por paredes, diplomas y flores, **sin personas y sin sonido**): silenciado, en bucle, con velo rosa para que se lea el texto; se oculta si el celular tiene "reducir movimiento".
+  - Contenido: cada pieza del banco dice qué foto usar (`foto:`) y la guía de la Diseñadora indica dónde encontrarla. Las herramientas de madera **no se usan en contenido** hasta que Antonela confirme si hace maderoterapia (no está en el folleto).
+  - El Jefe de web deja de marcar "faltan fotos reales".
+- **Verificación**: servidor de prueba, 375 px: video visible detrás del logo con el texto legible, galería y gift card cargan, sin desborde horizontal ni errores en la consola.
+- **Security Check**: pass. Sin número personal; sin EXIF; video revisado cuadro por cuadro (sin clientas) y sin pista de audio.
+- **Tests**: `tests/test_fotos.py` (7). Total 134 en verde con `.venv`.
+- **Pregunta para Antonela**: ¿hace maderoterapia? Si sí, se suma como servicio y como tema de contenido.
+- **Maderoterapia (confirmado por Guada, 01/12)**: Antonela hace maderoterapia. Se sumó una tarjeta "Maderoterapia" en Tratamientos de la web (solo: técnica manual con herramientas de madera, según la evaluación), la foto de la galería dice "Nuestras herramientas de maderoterapia", la descripción para Google la incluye, y una pieza nueva en el banco de contenido (carrusel "Maderoterapia: qué es", con la foto de las herramientas). Anotado en `Contexto/folleto-del-local.md` como dato fuera del folleto. **Precio, duración y zonas: PENDIENTE** (los carga Antonela; no se agregó a la lista de precios). 135 pruebas en verde.
+

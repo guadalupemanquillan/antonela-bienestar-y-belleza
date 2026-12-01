@@ -12,6 +12,8 @@ Lema: "Evaluación objetiva · seguimiento profesional". Frases del folleto: "Cu
 - **Masaje reductor** (cuerpo). Técnica manual para trabajar el tejido y acompañar protocolos de modelación corporal.
 - **Drenaje linfático manual** (cuerpo). Acompaña la movilización de líquidos y puede integrarse al tratamiento según la evaluación.
 
+- **Maderoterapia** (cuerpo). **No figura en el folleto: lo confirmó Guada el 01/12/2026** (Antonela hace maderoterapia; hay foto de sus herramientas de madera en `frontend/web/fotos/herramientas-de-madera.jpg`). Lo único que se dice: técnica manual con herramientas de madera de distintas formas, indicada según la evaluación. Precio, duración y zonas: PENDIENTE (los carga Antonela).
+
 ## Zonas de tratamiento
 - **Rostro:** papada, contorno submentoniano.
 - **Cuerpo:** brazos, abdomen y flancos, caderas, espalda, muslos, zona superior de rodillas.

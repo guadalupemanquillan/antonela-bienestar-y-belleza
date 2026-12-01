@@ -15,6 +15,15 @@ En la guía del curso la Diseñadora genera las imágenes. Para Antonela, por ah
 - Siempre el mismo sistema de colores: fondo, texto y **un** color para destacar.
 - **Fotos:** solo fotos de Antonela, del local o de los equipos, y solo si ella las tiene. Nunca caras de clientas, nunca "antes y después", nunca fotos inventadas.
 
+## Fotos de Antonela
+
+Fotos reales que pasó Antonela el 01/12/2026. Están en la web, en "Conocé el local" (`frontend/web/fotos/`). Se nombran así en el banco de piezas. Las herramientas de madera son de maderoterapia (confirmado por Guada el 01/12/2026).
+
+- gabinete-masajes: la foto del gabinete con la camilla rosa y el sillón
+- gabinete-aparatologia: la foto del gabinete con los equipos
+- gift-card: la foto de la gift card con el moño
+- herramientas-de-madera: la foto de las herramientas de maderoterapia
+
 ## Guía para carrusel
 
 Antonela: podés cambiar estas líneas. Se copian tal cual debajo de las placas.
@@ -24,6 +33,7 @@ Antonela: podés cambiar estas líneas. Se copian tal cual debajo de las placas.
 - letras: Títulos en Playfair Display (o Cormorant Garamond). Texto en Montserrat.
 - logo: Tu logo chico abajo, en todas las placas.
 - foto: Si tenés una foto tuya del local o del equipo de ese tratamiento, va en la portada. Si no, solo texto: queda igual de lindo.
+- foto_elegida: Foto para la portada: {foto}. La tenés en tu web, en "Conocé el local" (mantené apretada la foto para guardarla).
 - deslizar: En todas menos la última, una flechita chica abajo a la derecha para que deslicen.
 
 ## Guía para reel
@@ -31,5 +41,6 @@ Antonela: podés cambiar estas líneas. Se copian tal cual debajo de las placas.
 - grabar: Celular en vertical, con luz de ventana de frente. Hablale a la cámara como a una clienta.
 - tomas: Podés intercalar tomas cortas del equipo o del local mientras hablás (sin clientas en cámara).
 - subtitulos: En Canva o en Instagram, activá los subtítulos automáticos y revisalos antes de publicar.
+- foto_elegida: Para la tapa o para intercalar: {foto}. La tenés en tu web, en "Conocé el local" (mantené apretada la foto para guardarla).
 - tapa: Tapa del reel en Canva (1080 x 1920): el título en bordó #6E2A3A sobre rosa suave #FBE4EA, con tu logo.
 - duracion: Entre 30 segundos y un minuto y medio. Si te trabás, cortá y seguí: no tiene que salir de una.

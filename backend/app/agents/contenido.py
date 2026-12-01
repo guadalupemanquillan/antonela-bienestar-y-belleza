@@ -144,8 +144,8 @@ class Contenido:
         self.tope = int(reglas.get("tope_esperando", 6))
         self.cierre = self.estrategia.textos("Cierre")
         dis = sk("disenadora")
-        self.guia = {"carrusel": list(dis.textos("Guía para carrusel").values()),
-                     "reel": list(dis.textos("Guía para reel").values())}
+        self.guia = {"carrusel": dis.textos("Guía para carrusel"), "reel": dis.textos("Guía para reel")}
+        self.fotos = dis.textos("Fotos de Antonela")
         dia = sk("contenido-del-dia")
         self.mensajes = dia.textos("Mensajes")
         self.frases_otra = dia.lista("Para pedir otra").get("otra", [])
@@ -245,7 +245,12 @@ class Contenido:
             partes.append("CÓMO ARMARLO EN CANVA")
         else:
             partes += [GUION, pieza["guion"], "", "CÓMO GRABARLO"]
-        partes += ["- " + linea for linea in self.guia[pieza["formato"]]]
+        foto = self.fotos.get(pieza.get("foto", ""))
+        for clave, linea in self.guia[pieza["formato"]].items():
+            if clave == "foto_elegida" and foto:
+                partes.append("- " + linea.format(foto=foto))
+            elif clave not in ("foto_elegida",) and not (clave == "foto" and foto):
+                partes.append("- " + linea)
         return "\n".join(partes).strip()
 
     # --- el contenido del día ---

@@ -16,7 +16,7 @@ Estética en Trelew (Pellegrini 593) que trabaja modelación facial y corporal c
 
 | Pilar | Cómo se hace | El mito que desarmamos | Detrás de escena |
 |---|---|---|---|
-| **Tratamientos** (criolipólisis, ultracavitación, masaje reductor, drenaje linfático) | Qué es y cómo se trabaja cada uno | "Un solo tratamiento sirve para todo" | Los equipos del local |
+| **Tratamientos** (criolipólisis, ultracavitación, masaje reductor, maderoterapia, drenaje linfático) | Qué es y cómo se trabaja cada uno | "Un solo tratamiento sirve para todo" | Los equipos del local |
 | **Criterio profesional** (evaluación, zonas, seguimiento) | Cómo es la evaluación | "Resultados de un día para el otro" | Cómo medimos el avance |
 | **Bienestar y regalo** (cuidarse, gift card) | Cómo regalar bienestar | "Cuidarse es un lujo" | El local por dentro |
 
