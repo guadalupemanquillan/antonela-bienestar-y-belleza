@@ -1,0 +1,14 @@
+{
+  "_comentario": "Tareas automáticas (Día 21 del curso: 'Opera solo'). TODAS arrancan APAGADAS (activo: false): se prenden de a una, después de probarlas 3 veces a mano con 'python -m app.cli correr-cron <id>'. Hora de Argentina (UTC-3). dias: 0 = lunes ... 6 = domingo. tope_usd_mes: tope de gasto de IA de cada tarea (se controla cuando haya proveedor real, IT-3). Ninguna tarea manda mensajes: lo que prepara para clientas va a la cola de aprobaciones.",
+  "zona_horaria": "Argentina (UTC-3)",
+  "crons": [
+    { "id": "reporte_diario",       "agente": "orquestador",   "tarea": "Reporte del día para Antonela",                          "hora": "08:30", "dias": [0,1,2,3,4,5],   "destino": "panel y Telegram", "tope_usd_mes": 3, "activo": false },
+    { "id": "recordatorios_manana", "agente": "recordatorios", "tarea": "Preparar los recordatorios de los turnos de mañana",      "hora": "10:00", "dias": [0,1,2,3,4,5],   "destino": "aprobaciones",     "tope_usd_mes": 5, "activo": false },
+    { "id": "no_confirmados",       "agente": "recordatorios", "tarea": "Avisar quién no confirmó el turno de mañana",           "hora": "17:00", "dias": [0,1,2,3,4,5],   "destino": "panel y Telegram", "tope_usd_mes": 2, "activo": false },
+    { "id": "seguimiento_post",     "agente": "seguimiento",   "tarea": "Preparar el mensaje de seguimiento de las sesiones de hoy", "hora": "20:00", "dias": [0,1,2,3,4,5], "destino": "aprobaciones",     "tope_usd_mes": 5, "activo": false },
+    { "id": "resenas",              "agente": "resenas",       "tarea": "Preparar pedidos de reseña",                             "hora": "20:30", "dias": [0,1,2,3,4,5],   "destino": "aprobaciones",     "tope_usd_mes": 3, "activo": false },
+    { "id": "no_vuelven_semanal",   "agente": "no_vuelven",    "tarea": "Buscar clientas que hace mucho no vienen",              "hora": "09:00", "dias": [0],             "destino": "aprobaciones",     "tope_usd_mes": 3, "activo": false },
+    { "id": "jefe_web_semanal",     "agente": "jefe_web",      "tarea": "Revisar la web y decir qué conviene cambiar",           "hora": "09:30", "dias": [0],             "destino": "panel y Telegram", "tope_usd_mes": 5, "activo": false },
+    { "id": "contenido_semanal",    "agente": "contenido",     "tarea": "Proponer las ideas de contenido de la semana",          "hora": "11:00", "dias": [0],             "destino": "aprobaciones",     "tope_usd_mes": 10, "activo": false }
+  ]
+}

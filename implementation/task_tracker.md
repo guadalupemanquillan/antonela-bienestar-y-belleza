@@ -1,0 +1,47 @@
+# Task Tracker
+
+> Alcance actualizado el 30/11/2026 (pedido de Guada): se construyen **todos los agentes** y el sistema queda **operando solo** (crons, Día 21 del curso), siguiendo las guías del curso de Yami: Día 13 equipo de contenido, Día 14 canal, Día 15 agente operativo, Día 16 auditoría, Día 18 VPS, Día 21 crons. Marca de Antonela en el panel y en la web. Aprobado por Guada el 30/11/2026 (DEC-10).
+
+| ID | Type | Name | Milestone | Status | Security Checked | Review Passed | Notes |
+|----|------|------|-----------|--------|------------------|---------------|-------|
+| IT-1 | IT | Adaptador de modelo (Regla 9) | M0 | completed | yes | no | `mock` por defecto; modelo por agente opcional |
+| IT-2 | IT | Base de datos local con la estructura de Supabase | M0 | completed | yes | no | `schema.sql` + SQLite; turnos/señas/precios solo Antonela; sin borrar |
+| IT-8 | IT | Cola de aprobaciones | M0 | completed | yes | no | Nada sale sin OK; no envía; decisión no se cambia |
+| IT-13 | IT | Cargar lo que ya sabemos del negocio | M0 | completed | yes | no | 3 precios, packs, horario, pautas del workbook, folleto y equipos. Datos reales, no de ejemplo. Editable |
+| IT-11 | IT | Agenda de tareas automáticas (crons) | M0 | completed | yes | no | Día 21. Cada cron con horario de Argentina, tope de gasto y aviso si falla. Arrancan APAGADOS |
+| IT-5 | IT | API + login | M0 | completed | yes | no | JWT + bcrypt, rol admin, límite de intentos, sin DELETE |
+| IT-6 | IT | Credenciales cifradas | M0 | completed | yes | no | Fernet con ENCRYPTION_KEY; nunca se devuelve el valor |
+| IT-7 | IT | Panel mobile-first con su marca | M0 | completed | yes | no | Logo y colores de `style_guide.md`. Inicio, chat, aprobar, agenda, clientas, más |
+| IT-12 | IT | Canal Telegram para Antonela | M0 | pending | no | no | Día 14. Avisos y aprobar con un botón desde el celu. Necesita el bot (Guada) |
+| IT-3 | IT | Test de intercambio de proveedor | M0 | pending | no | no | Necesita la llave de IA |
+| IT-4 | IT | Conexión con Supabase | M0 | pending | no | no | Cuenta de Guada/Antonela |
+| UJ-1 | UJ | Antonela le pide algo al Orquestador desde el celular | M1 | completed | yes | no | Chat del panel conectado al Orquestador; reporte en Inicio. Por Telegram: IT-12 |
+| UJ-2 | UJ | Datos: cargar e importar sus clientas | M1 | pending | no | no | Contactos del celu → base; sin duplicados |
+| UJ-3 | UJ | Recepcionista: prepara la respuesta a cada consulta | M1 | pending | no | no | Precios, packs, pautas, folleto y equipos. Antonela aprueba |
+| UJ-4 | UJ | Agenda: horarios libres + seña, turno pendiente | M1 | pending | no | no | 60 min por defecto. Solo Antonela confirma |
+| UJ-5 | UJ | Recordatorios: día anterior y confirmación | M1 | pending | no | no | Cron diario. Avisa quién no confirmó |
+| IT-9 | IT | Conexión WhatsApp API (número nuevo) | M2 | blocked | no | no | Chip nuevo + verificación de Meta + servidor |
+| UJ-6 | UJ | Todo lo anterior por WhatsApp real | M2 | blocked | no | no | Depende de IT-9 |
+| UJ-7 | UJ | Equipo de contenido para Instagram | M3 | pending | no | no | Día 13: Radar, Guionista, Editora, Diseñadora (adaptado). Antonela aprueba antes de publicar |
+| UJ-8 | UJ | Página web mobile-first con su marca + Actualización | M4 | in_progress | yes | no | Web hecha (en `/`, datos en vivo, SEO local). Agente de Actualización hecho (novedades con aprobación). Falta: dominio, fotos reales, WhatsApp nuevo, publicar |
+| UJ-9 | UJ | Jefe de web y SEO (Trelew, Google Maps) | M4 | completed | yes | no | Revisión semanal (cron apagado), SEO local en la web, guía de Google Maps en `skills/jefe_web/seo-local-trelew.md` |
+| UJ-13 | UJ | Antonela cierra o abre horarios por chat y la web se actualiza | M4 | completed | yes | no | Skill `cerrar-horarios`; no toca turnos dados, avisa |
+| UJ-14 | UJ | Promociones del día en la web, pedidas por chat | M4 | completed | yes | no | Skill `publicar-promo`; con OK; se van solas al vencer |
+| UJ-10 | UJ | Seguimiento post tratamiento | M5 | pending | no | no | Cron después de cada turno |
+| UJ-11 | UJ | Clientas que no vuelven | M5 | pending | no | no | Cron semanal; 30 días por defecto |
+| UJ-12 | UJ | Reseñas y recomendaciones | M5 | pending | no | no | |
+| IT-10 | IT | Docker + VPS Hostinger | M6 | in_progress | yes | no | Dockerfile + guía listos (`deployment/docs/deployment_guide.md`). Falta: VPS, repo en GitHub y dominio (Guada). Imagen sin probar local: Docker Desktop apagado |
+| IT-14 | IT | Encender los crons: "Opera solo" | M6 | pending | no | no | Día 21. Uno por uno, después de 3 pruebas reales cada uno |
+| IT-15 | IT | Auditoría / chequeo de salud | M6 | pending | no | no | Día 16 |
+
+## Milestones
+- **M0 Base:** IT-1, IT-2, IT-8, IT-13, IT-11, IT-5, IT-6, IT-7, IT-12 (IT-3 e IT-4 cuando haya cuentas).
+- **M1 Turnos:** UJ-1 a UJ-5.
+- **M2 WhatsApp real:** IT-9, UJ-6.
+- **M3 Contenido:** UJ-7. **M4 Web:** UJ-8, UJ-9. **M5 Fidelización:** UJ-10 a UJ-12.
+- **M6 Opera solo:** IT-10, IT-14, IT-15.
+
+Correr `/review` al cerrar cada milestone. Cada agente se prueba con 3 pedidos reales antes de pasar al siguiente (regla del curso, Día 15).
+
+## Status Values
+`pending` / `in_progress` / `completed` / `blocked`

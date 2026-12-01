@@ -1,0 +1,80 @@
+{
+  "_comentario": "Datos REALES del negocio de Antonela que ya conocemos (workbook GUADADEV del 30/11/2026 y folleto). No son datos de ejemplo. Lo marcado como supuesto sale de planning/questions.md y ella lo cambia desde el panel. Se cargan con: python -m app.cli cargar-negocio (no pisa lo que ya esté cargado).",
+  "servicios": [
+    {
+      "nombre": "Aparatología",
+      "precio": 75000,
+      "duracion_min": 60,
+      "volver_cada_dias": 30
+    },
+    {
+      "nombre": "Aparatología rostro",
+      "precio": 65000,
+      "duracion_min": 60,
+      "volver_cada_dias": 30
+    },
+    {
+      "nombre": "Masajes",
+      "precio": 60000,
+      "duracion_min": 60,
+      "volver_cada_dias": 30
+    }
+  ],
+  "_supuestos_servicios": "duracion_min 60 y volver_cada_dias 30 son supuestos (preguntas 2 y 8 originales).",
+  "packs": {
+    "sesiones": [
+      4,
+      8
+    ],
+    "descuento_pct": 10
+  },
+  "horario": [
+    {
+      "dia_semana": 0,
+      "desde": "10:00",
+      "hasta": "19:00"
+    },
+    {
+      "dia_semana": 1,
+      "desde": "10:00",
+      "hasta": "19:00"
+    },
+    {
+      "dia_semana": 2,
+      "desde": "10:00",
+      "hasta": "19:00"
+    },
+    {
+      "dia_semana": 3,
+      "desde": "10:00",
+      "hasta": "19:00"
+    },
+    {
+      "dia_semana": 4,
+      "desde": "10:00",
+      "hasta": "19:00"
+    },
+    {
+      "dia_semana": 5,
+      "desde": "10:00",
+      "hasta": "16:00"
+    }
+  ],
+  "pautas": {
+    "sena": "Para reservar tu turno pedimos una seña.",
+    "cancelacion": "Si cancelás o no venís, perdés el turno y la seña.",
+    "cambios": "Si necesitás cambiar tu turno, avisanos con tiempo y lo vemos.",
+    "llegadas_tarde": "Si vas a llegar tarde, avisanos con tiempo y lo vemos."
+  },
+  "_supuestos_pautas": "seña y cancelación salen del workbook; cambios y llegadas tarde son supuestos. El monto de la seña y el alias faltan (pregunta 2 de Antonela).",
+  "contacto": {
+    "marca": "Antonela · Bienestar y belleza",
+    "direccion": "Pellegrini 593",
+    "ciudad": "Trelew, Chubut",
+    "instagram": "bienestarybellezaa",
+    "whatsapp": "",
+    "dominio": "",
+    "google_maps": ""
+  },
+  "_contacto": "whatsapp: número NUEVO del sistema (nunca el personal); al cargarlo, 'Pedí tu turno' pasa solo de Instagram a WhatsApp. dominio: por ejemplo https://bienestarybelleza.com.ar (activa sitemap y enlace canónico). google_maps: enlace del Perfil de Empresa de Google cuando exista."
+}

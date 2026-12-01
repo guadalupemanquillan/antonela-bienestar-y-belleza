@@ -1,0 +1,19 @@
+# Antonela · Bienestar y belleza: web pública (/) + panel (/panel) + agentes.
+# En EasyPanel se usa el Dockerfile directo (ver deployment/docs/deployment_guide.md).
+# Esto sirve para probarlo con Docker en cualquier compu:  docker compose up --build
+
+services:
+  web:
+    build: .
+    env_file: .env            # JWT_SECRET y ENCRYPTION_KEY (nivel 1). Nunca se sube a GitHub.
+    environment:
+      APP_HOST: 0.0.0.0
+      APP_PORT: 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - datos:/app/data       # la base de Antonela: sobrevive a las actualizaciones
+    restart: unless-stopped
+
+volumes:
+  datos:

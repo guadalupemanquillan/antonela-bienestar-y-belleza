@@ -1,0 +1,25 @@
+{
+  "_comentario": "El modelo de IA es un enchufe (Regla 9): para cambiar de proveedor se toca SOLO model_default (o el 'model' de un agente) y la variable de entorno de la key. provider: 'mock' (sin IA, para probar gratis) | 'openai_compatible' (OpenAI, Google, Anthropic, OpenRouter, Ollama por su endpoint compatible; verificar el base_url vigente en la doc oficial). Proveedor real: PENDIENTE (pregunta 12). storage.provider: 'local' (SQLite en data/, hasta tener Supabase) | 'supabase' (tarea IT-4, todavia no construida).",
+  "model_default": {
+    "provider": "mock",
+    "model": "mock-1",
+    "base_url": "",
+    "api_key_env": "LLM_API_KEY"
+  },
+  "storage": {
+    "provider": "local",
+    "archivo_local": "local.db"
+  },
+  "agents": {
+    "datos":         { "nombre_visible": "agente de Datos",                        "prioridad": 1, "milestone": "M1", "construido": false },
+    "recepcionista": { "nombre_visible": "agente Recepcionista de WhatsApp",       "prioridad": 1, "milestone": "M1", "construido": false },
+    "agenda":        { "nombre_visible": "agente de Agenda de turnos",             "prioridad": 2, "milestone": "M1", "construido": false },
+    "recordatorios": { "nombre_visible": "agente de Recordatorios y confirmaciones", "prioridad": 2, "milestone": "M1", "construido": false },
+    "contenido":     { "nombre_visible": "agente de Contenido para Instagram",     "prioridad": 3, "milestone": "M3", "construido": false },
+    "actualizacion_web": { "nombre_visible": "agente de Actualización de la web",  "prioridad": 4, "milestone": "M4", "construido": true },
+    "jefe_web":      { "nombre_visible": "Jefe de web (y SEO)",                    "prioridad": 4, "milestone": "M4", "construido": true },
+    "seguimiento":   { "nombre_visible": "agente de Seguimiento post tratamiento", "prioridad": 5, "milestone": "M5", "construido": false },
+    "no_vuelven":    { "nombre_visible": "agente de Clientas que no vuelven",      "prioridad": 5, "milestone": "M5", "construido": false },
+    "resenas":       { "nombre_visible": "agente de Reseñas y recomendaciones",    "prioridad": 5, "milestone": "M5", "construido": false }
+  }
+}

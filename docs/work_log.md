@@ -1,0 +1,146 @@
+# Work Log
+
+Chronological record of all meaningful work. Each entry covers one infrastructure task, user journey, or significant change.
+
+## Format
+
+### [Date] — [ID]: [Task/Journey Name]
+
+- **Work Done**: [What was implemented]
+- **Files Created/Modified**: [List]
+- **Decisions**: [Any decisions made, or "none"]
+- **Security Check**: [Pass/fail summary, or "not applicable"]
+- **Tests**: [Tests created, or "none" / "not applicable"]
+- **Notes**: [Anything relevant for future sessions]
+
+## Log
+
+### 2026-11-30 — Planificación (`/init-agent-system`)
+
+- **Work Done**: plan completo a partir del workbook GUADADEV de Antonela y la arquitectura v2. Aprobado por Guada.
+- **Files Created/Modified**: `START_PROJECT_PROMPT.md`, `planning/*`, `design/agent_system.md`, `architecture.md`, `data_model.md`, `design_summary.md`, `stack_selection.md`, `docs/nfr.md`, `docs/decision_log.md`, `implementation/*`, `skills/inventory.md`, `mcps/inventory.md`.
+- **Decisions**: DEC-01 a DEC-08.
+- **Security Check**: not applicable (sin código). El número personal de Antonela no se copió al proyecto.
+- **Tests**: none.
+- **Notes**: no se instalaron skills ni MCPs de terceros; cada integración se conecta cuando se construye.
+
+### 2026-11-30 — Pre-flight: contratos de la API y pantallas
+- **Work Done**: completé `design/api_contracts.md` (sin ningún DELETE; solo Antonela cambia turnos, señas y aprobaciones; ningún endpoint envía) y `design/ui_wireframes.md` (mobile-first: barra de abajo Inicio · Chat · Aprobar · Agenda · Clientas, con estados vacíos y de error). Actualicé `design/data_model.md` con la estructura real. Agregué `data/` al `.gitignore`.
+- **Files Created/Modified**: `design/api_contracts.md`, `design/ui_wireframes.md`, `design/data_model.md`, `.gitignore`.
+- **Decisions**: servicios y packs con campo `activo` (para "sacar" sin borrar).
+- **Security Check**: not applicable (documentación).
+- **Tests**: none.
+
+### 2026-11-30 — IT-1: Adaptador de modelo
+- **Work Done**: `LLM.complete()` con `mock` (por defecto, gratis) y `openai_compatible`. `modelo_de()` permite un modelo propio por agente desde la config. Los errores del proveedor no muestran detalles ni la key.
+- **Files Created/Modified**: `backend/app/llm.py`, `backend/app/config.py`, `config/agents.json`.
+- **Decisions**: copiado y adaptado del sistema de Maribel (mismo esquema).
+- **Security Check**: pass. La key solo se lee de una variable de entorno; nada hardcodeado.
+- **Tests**: 6 (mock, proveedor desconocido, falta de key, config en mock, modelo por agente).
+
+### 2026-11-30 — IT-2: Base local con la estructura de Supabase
+- **Work Done**: SQLite con las 9 tablas (`clientas`, `fichas`, `servicios`, `packs`, `pautas`, `horario`, `turnos`, `aprobaciones`, `actividad`) y el mismo esquema para Supabase. Arranca vacía. Bloqueo en código: solo `antonela` cambia el estado de un turno, marca la seña y carga precios (si no, `PermisoDenegado`). Los agentes solo crean turnos `pendiente`. Sin funciones para borrar, enviar ni cobrar. Clientas sin repetir por teléfono.
+- **Files Created/Modified**: `backend/app/storage.py`, `backend/supabase/schema.sql`.
+- **Decisions**: `telefono_clave` simple (SUPUESTO; lo afina Datos en UJ-2). Supabase sigue sin conectar (IT-4).
+- **Security Check**: pass. Consultas parametrizadas; los nombres de columnas salen de listas fijas del código. RLS activado en `schema.sql`.
+- **Tests**: 10.
+
+### 2026-11-30 — IT-8: Cola de aprobaciones
+- **Work Done**: `ColaAprobaciones`: un agente deja un borrador (esperando); solo Antonela aprueba (tal cual o corregido) o descarta; una decisión no se cambia; `texto_aprobado()` devuelve texto solo si está aprobado. No envía nada (el envío es de M2 y solo va a tomar lo aprobado).
+- **Files Created/Modified**: `backend/app/approvals.py`.
+- **Decisions**: en la API (IT-5) quién decide sale del login, nunca de lo que manda el pedido.
+- **Security Check**: pass. La actividad anota el número de aprobación, nunca el texto ni la clienta.
+- **Tests**: 8.
+
+### 2026-11-30 — UJ-1 (parte de atrás): Orquestador + 4 skills + CLI
+- **Work Done**: Orquestador que deriva por palabras clave de su skill (con IA solo si hay modelo y las palabras no alcanzan), frena antes lo que no hace ningún agente (tocar turnos o señas, plata, borrar), pregunta si no entiende y arma el reporte (mensajes esperando OK, consultas de hoy, turnos de mañana, quién no confirmó, señas que faltan, pedidos). Skills en vos: `derivar-pedidos`, `avisar-a-antonela`, `registrar-actividad`, `armar-reporte`. CLI: `pedir`, `reporte`, `actividad`.
+- **Files Created/Modified**: `backend/app/orchestrator.py`, `backend/app/skills.py`, `backend/app/cli.py`, `skills/orquestador/*.md`, `backend/README.md`, `backend/tests/test_base.py`.
+- **Decisions**: DEC-09 (filtro de lo que no hace ningún agente). Los agentes del config arrancan con `construido: false`; el Orquestador avisa que todavía no están armados.
+- **Security Check**: pass. A Antonela nunca se le muestran detalles técnicos; la actividad no guarda el texto del pedido; el reporte nombra solo el nombre de quien no confirmó, nunca el teléfono.
+- **Tests**: 14. Total: 38 pruebas, todas en verde (`python -m unittest discover -s tests`). Probado también a mano por el CLI.
+- **Notes**: UJ-1 sigue `in_progress`: falta la pantalla de chat del panel (IT-7).
+
+### 2026-11-30 — Folleto del local
+- **Work Done**: Guada pasó dos imágenes del folleto (servicios, zonas, seguimiento). Transcripto a `Contexto/folleto-del-local.md`, imágenes en `Contexto/folleto/`. No tiene precios ni duraciones. Pregunta 13 nueva (cómo se cruzan los servicios del folleto con la lista de precios) y nota en la pregunta 5 (perímetros, plicometría y fotos en la ficha).
+- **Files Created/Modified**: `Contexto/folleto-del-local.md`, `Contexto/folleto/*.jpeg`, `planning/questions.md`.
+- **Security Check**: sin datos de clientas.
+
+### 2026-11-30 — Marca y alcance nuevo
+- **Work Done**: guardé los logos (`Contexto/marca/`) y la lámina de equipos (`Contexto/folleto/equipos.jpg`); completé `design/style_guide.md` con su marca (colores, tipografía, componentes mobile). Sumé equipos, gift card e Instagram a `Contexto/folleto-del-local.md`. Rearmé el plan a pedido de Guada: todos los agentes, crons y "opera solo" según las guías del curso (Días 13, 14, 15, 16, 18, 21). Recorté las preguntas a Antonela a 2 (chip y seña); el resto va con supuestos editables.
+- **Files Created/Modified**: `Contexto/marca/*`, `Contexto/folleto/equipos.jpg`, `Contexto/folleto-del-local.md`, `design/style_guide.md`, `planning/questions.md`, `implementation/task_tracker.md`, `docs/decision_log.md` (DEC-10).
+- **Decisions**: DEC-10 (propuesta). La imagen de la gift card no se guarda porque trae un número de teléfono.
+- **Security Check**: sin datos de clientas ni números personales en el proyecto.
+- **Tests**: none (planificación).
+
+### 2026-11-30 — Vista previa del panel (pedido de Guada)
+- **Work Done**: corrí la maquinaria (38 pruebas OK y 4 pedidos reales al Orquestador por el CLI). Armé una vista previa estática del panel con su logo y colores: Inicio, Chat (con las respuestas reales del Orquestador), Aprobar, Agenda y Clientas, en modo claro y oscuro, probada en tamaño celular. No está conectada a la base: es para mostrar cómo se va a ver. El panel de verdad es IT-7.
+- **Files Created/Modified**: `frontend/vista-previa/index.html` (un solo archivo, logos adentro, se puede mandar por WhatsApp).
+- **Decisions**: sin datos inventados: los números son los reales de la base vacía (todo en 0).
+- **Security Check**: sin datos de clientas ni teléfonos.
+- **Tests**: verificación visual en el navegador (375 px).
+
+### 2026-11-30 — DEC-10 aprobada por Guada ("Sí, seguí")
+
+### 2026-11-30 — IT-13: Cargar lo que ya sabemos del negocio
+- **Work Done**: `config/negocio.json` con los datos reales (3 precios del workbook, packs 4 y 8 con 10%, horario L a V 10-19 y sáb 10-16, pautas de seña y cancelación) y supuestos marcados (60 min, volver a los 30 días, pautas de cambios y llegadas tarde). `cargar_negocio()` los carga en nombre de Antonela y nunca pisa lo que ella cambió. Nuevas funciones en la base (solo Antonela): `insertar_pack`, `guardar_pauta`, `guardar_horario`.
+- **Files Created/Modified**: `config/negocio.json`, `backend/app/negocio.py`, `backend/app/storage.py`, `backend/app/cli.py` (`cargar-negocio`).
+- **Decisions**: son datos reales, no de ejemplo; la base sigue arrancando vacía hasta que se corre `cargar-negocio`.
+- **Security Check**: pass. Sin datos de clientas; permisos en código.
+- **Tests**: 4.
+
+### 2026-11-30 — IT-11: Agenda de tareas automáticas (crons)
+- **Work Done**: `config/crons.json` con 8 tareas (reporte diario, recordatorios, no confirmados, seguimiento, reseñas, no vuelven, jefe de web, contenido), hora de Argentina (UTC-3 fija), días, destino y tope de gasto. TODAS APAGADAS. `AgendaAutomatica`: corre las prendidas una sola vez por horario, permite probarlas a mano, saltea las de agentes sin armar y anota cada corrida en `crons_corridas` (tabla nueva, también en `schema.sql`). Si una falla, se anota sin detalles y las demás siguen. CLI: `crons`, `correr-cron`, `crons-servir`.
+- **Files Created/Modified**: `config/crons.json`, `backend/app/crons.py`, `backend/app/storage.py`, `backend/supabase/schema.sql`, `backend/app/cli.py`.
+- **Decisions**: el tope de gasto se controla de verdad cuando haya proveedor real (IT-3). Prender cada tarea es IT-14, después de 3 pruebas reales.
+- **Security Check**: pass. Ninguna tarea envía mensajes; errores sin datos.
+- **Tests**: 6. Total: 48 en verde.
+
+### 2026-11-30 — IT-5: API + login
+- **Work Done**: API FastAPI (`backend/app/api.py`) con los contratos de `design/api_contracts.md`: login, chat, reporte, aprobaciones, turnos (estado y seña), clientas, negocio, pautas, claves, actividad y tareas automáticas. Quien actúa sale del token (siempre "antonela"). Sin DELETE. Errores en palabras simples, sin detalles. Cabeceras de seguridad (CSP, no-frame, nosniff, no-store). Límite de 5 intentos de login por minuto. `app/servidor.py`: `preparar` (crea `.env` con claves al azar y carga el negocio), `usuario` (Antonela escribe su contraseña; mínimo 10), y arranque en 127.0.0.1.
+- **Files Created/Modified**: `backend/app/api.py`, `auth.py`, `servidor.py`, `storage.py` (usuarios, clientas), `orchestrator.py` (`datos_reporte`), `backend/requirements.txt`, `design/api_contracts.md`.
+- **Decisions**: dependencias en `backend/.venv` (fuera de git). La base se usa de a un pedido por vez (candado).
+- **Security Check**: pass. JWT_SECRET obligatorio de 32+; bcrypt; consultas parametrizadas; validación de largos y formatos.
+- **Tests**: 11 de API.
+
+### 2026-11-30 — IT-6: Claves cifradas
+- **Work Done**: `credentials.py`: claves de nivel 3 cifradas con Fernet (ENCRYPTION_KEY del `.env`); solo nombres de una lista; el panel ve "cargada / falta", nunca el valor. Tabla `credenciales` (también en `schema.sql`). Incluye las de Telegram para IT-12.
+- **Security Check**: pass. Probado que el valor no aparece ni en la respuesta ni guardado en claro.
+- **Tests**: 2 (+1 en la API).
+
+### 2026-11-30 — IT-7: Panel mobile-first con su marca (y UJ-1 completa)
+- **Work Done**: `frontend/panel/` (index.html, estilos.css, app.js, logos): entrar, Inicio (reporte en tarjetas), Chat con el Orquestador, Aprobar (aprobar, corregir, descartar), Agenda (por día; confirmar, mover, cancelar, no vino, llegó la seña), Clientas (buscar y cargar), Más (servicios y precios, pautas editables, horario, tareas automáticas con "Probar", claves, actividad, salir). Modo claro y oscuro con su logo. Todo el texto con textContent.
+- **Verificación**: levantado en 127.0.0.1:8000 y recorrido en tamaño celular (375 px) con un usuario de prueba: login, reporte, chat (derivó a Agenda y armó el reporte), Más con los datos del negocio. Sin errores en la consola.
+- **Security Check**: pass. Sin HTML armado con datos; CSP sin scripts en línea.
+- **Tests**: total 61 en verde con `.venv` (48 sin las dependencias, las de API se saltean).
+- **Pendiente**: importar contactos (UJ-2), editar precios y horario desde el panel, Telegram (IT-12).
+
+### 2026-11-30 — UJ-8: Página web (pedido de Guada: única, con movimiento, PRO)
+- **Work Done**: web pública en `frontend/web/` servida en `/` (el panel pasó a `/panel`). Movimiento: luces de fondo, destellos, anillo de texto girando alrededor del logo, título palabra por palabra, frase escrita a mano, cinta de equipos, tarjetas con borde animado, camino que se dibuja al bajar, selector de zonas, gift card que gira, aparición al bajar y barra de progreso. Respeta "movimiento reducido". Dinámica: precios, packs, horario ("abierto ahora" en hora de Argentina), pautas y contacto salen de la base vía `GET /api/v1/publico`; si Antonela cambia algo en el panel, la web cambia sola. SEO local: título y descripción con Trelew, Open Graph y datos estructurados de Google (BeautySalon con dirección, horario y precios) generados en el servidor. Textos solo del folleto y del workbook; nada inventado.
+- **Files Created/Modified**: `frontend/web/index.html`, `web.css`, `web.js`, imágenes (logos y equipos); `backend/app/api.py` (`/`, `/panel`, `/api/v1/publico`, ficha de Google); `config/negocio.json` (contacto; WhatsApp vacío); `design/api_contracts.md`, `design/ui_wireframes.md`.
+- **Decisions**: "Pedí tu turno" va al Instagram hasta tener el número nuevo (cuando se carga, pasa solo a WhatsApp). Sin mapa embebido (solo enlace "Cómo llegar", sin rastreo).
+- **Verificación**: recorrida en celular (375 px) y compu (1280 px): portada, cinta, tratamientos, camino, equipos (recortes correctos), precios en vivo, gift card, horario y cartel "Cerrado ahora · abrimos mañana a las 10:00". Sin errores en la consola.
+- **Security Check**: pass. Lo público no incluye clientas ni teléfonos (probado). Texto de la base con textContent; datos estructurados escapados.
+- **Tests**: 2 nuevos. Total 63 en verde con `.venv`.
+- **Pendiente**: dominio, fotos reales, número de WhatsApp nuevo, agente de Actualización de la web y Jefe de web + SEO (UJ-9).
+
+### 2026-12-01 — UJ-13, UJ-9 y web que se mantiene sola (pedido de Guada)
+- **Work Done**:
+  - **Cerrar y abrir horarios por chat** (skill `skills/orquestador/cerrar-horarios.md`, `app/cierres.py`, `app/disponibilidad.py`): entiende "el jueves no atiendo", "mañana cerrá de 15 a 19", "el sábado cierro a las 13", "el viernes abro a las 12", "a la tarde", "del 24/12 al 26/12", "volvé a abrir el jueves" y "¿qué días tengo cerrado?". Fechas y horas por código; si falta el día, pregunta. No toca turnos dados: avisa con nombres. Tabla `bloqueos` (no se borra: se desactiva). "Cancelá los turnos..." sigue siendo solo de Antonela y le sugiere cómo cerrar el día.
+  - **Agente de Actualización de la web** (`app/agents/actualizacion_web.py`, skill `publicar-novedad`): "publicá en la web que..." → borrador tipo "web" a Aprobar → con el OK se publica en la sección Novedades. La IA no puede agregar números ni precios que Antonela no dijo. Desde el panel se puede "Sacar de la web".
+  - **Jefe de web + SEO** (`app/agents/jefe_web.py`, skills `revisar-web` y `seo-local-trelew`): revisión con datos reales (dominio, Google Maps, WhatsApp, fotos, precios, pautas, novedades de más de 30 días, cierres, clics). Tarea automática `jefe_web_semanal` (apagada).
+  - **Web**: "Próximos días" y "Abierto ahora" respetan los cierres; Novedades; Preguntas frecuentes armadas solo con datos de la base y escritas por el servidor; tratamientos escritos en la página (Google los lee); datos estructurados BeautySalon + FAQPage; `robots.txt` (sin /panel ni /api) y `sitemap.xml` + enlace canónico cuando haya dominio; panel con `noindex`. Contador de clics en "Pedí tu turno" (sin datos de la persona, con límite) que sale en el reporte diario y en la revisión semanal.
+  - **Panel**: en Más, "Horarios cerrados" (Volver a abrir) y "Novedades en la web" (Sacar de la web); en Aprobar se marca "Para la web".
+- **Decisions**: cerrar horarios es una orden directa de Antonela (queda a su nombre). "A la mañana" = hasta las 13 y "a la tarde" = desde las 13 (SUPUESTO).
+- **Verificación**: por chat cerré el jueves 3/12 y la web lo mostró al instante como cerrado; después lo volví a abrir. Sin errores en la consola.
+- **Security Check**: pass. Lo público no incluye clientas; clics sin IP guardada; textos con textContent; JSON-LD y preguntas escapados; nuevas acciones solo de Antonela.
+- **Tests**: `tests/test_web_agentes.py` (27). Total 90 en verde con `.venv`.
+
+### 2026-12-01 — UJ-14: Promociones del día (pedido de Guada) y preparación para publicar (IT-10)
+- **Work Done**:
+  - **Promos por chat**: "la promo de hoy es...", "promo hasta el sábado: ...", "promo de esta semana: ..." → el agente de Actualización de la web (skill `skills/actualizacion_web/publicar-promo.md`) arma la publicación con el texto exacto de Antonela, calcula hasta cuándo vale (por defecto solo hoy) y la deja en Aprobar. Con el OK aparece en la sección **Promociones**, arriba de todo en la web: tarjeta animada, "Solo por hoy" / "Hasta el ...", cuenta regresiva hasta el cierre y botón "La quiero" (WhatsApp con el texto de la promo cuando esté el número; hoy, Instagram). Vencida, se saca sola. Lista "Prioridad" en `derivar-pedidos`: promo/oferta va siempre a Actualización de la web.
+  - Tabla `borradores_web` (qué es y hasta cuándo) y columnas `clase`/`vence` en `novedades` (con migración para la base existente). Panel: "Novedades y promos en la web" con "Sacar de la web".
+  - Clics en "La quiero" se cuentan igual que "Pedí tu turno".
+  - **Publicar**: `Dockerfile` (sin root, base en volumen `/app/data`, chequeo de salud), `.dockerignore` (sin `.env`, datos, docs ni pruebas), `docker-compose.yml`, guía `deployment/docs/deployment_guide.md` (EasyPanel paso a paso). El servidor carga solo los datos del negocio al arrancar y toma la IP real detrás del proxy.
+- **Verificación**: promo de prueba creada por el CLI y aprobada en la base local → se ve en la web con cuenta regresiva; sin errores en la consola. (Vence sola hoy; la base local se reinicia antes de publicar.) `docker build` no se pudo probar: Docker Desktop apagado.
+- **Security Check**: pass. Promos con aprobación; la IA no agrega números; nada de clientas en lo público; imagen sin secretos.
+- **Tests**: 7 nuevos. Total 97 en verde con `.venv`.

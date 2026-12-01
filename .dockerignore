@@ -1,0 +1,18 @@
+# Nada de datos, claves ni cosas de la compu dentro de la imagen
+.env
+.env.*
+data/
+**/data/
+**/__pycache__/
+**/*.pyc
+backend/.venv/
+backend/tests/
+.git/
+.claude/
+Contexto/
+docs/
+design/
+planning/
+implementation/
+frontend/vista-previa/
+*.zip

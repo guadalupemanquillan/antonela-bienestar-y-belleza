@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#E07A9B">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel · Antonela Bienestar y belleza</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/estilos.css">
+<link rel="icon" href="/static/logo-fondo-claro.jpg">
+</head>
+<body>
+<div class="app">
+
+  <!-- ENTRAR -->
+  <section id="vista-login" class="login" hidden>
+    <img src="/static/logo-fondo-claro.jpg" alt="Logo de Antonela Bienestar y belleza" class="logo">
+    <h1>Hola, Antonela</h1>
+    <p class="bajada">Entrá con tu usuario para ver tu día.</p>
+    <form id="form-login" class="tarjeta">
+      <label for="usuario">Usuario</label>
+      <input id="usuario" autocomplete="username" required maxlength="60">
+      <label for="contrasena">Contraseña</label>
+      <input id="contrasena" type="password" autocomplete="current-password" required maxlength="200">
+      <p class="error" id="error-login" hidden></p>
+      <button class="btn" type="submit">Entrar</button>
+    </form>
+  </section>
+
+  <!-- PANEL -->
+  <div id="vista-panel" hidden>
+    <header>
+      <img class="logo" src="/static/logo-fondo-claro.jpg" alt="Logo de Antonela Bienestar y belleza">
+      <div class="marca">
+        <div class="nombre">Antonela</div>
+        <div class="sub">BIENESTAR Y BELLEZA</div>
+      </div>
+      <button class="btn-icono" id="modo" aria-label="Cambiar a modo oscuro" title="Modo claro / oscuro">&#9790;</button>
+      <button class="btn-icono" id="ir-mas" aria-label="Más opciones" title="Más">&#8943;</button>
+    </header>
+
+    <main>
+      <!-- INICIO -->
+      <section class="pantalla activa" id="inicio" aria-label="Inicio">
+        <h1>Hola, Antonela</h1>
+        <p class="bajada" id="hoy"></p>
+        <div class="tarjeta tocable" data-ir="aprobar">
+          <div class="etq">Para aprobar</div>
+          <div class="dato" id="r-aprobar">–</div>
+          <div class="nota" id="r-aprobar-nota"></div>
+        </div>
+        <div class="fila">
+          <div class="tarjeta tocable" data-ir="agenda"><div class="etq">Mañana</div><div class="dato" id="r-manana">–</div><div class="nota">turnos</div></div>
+          <div class="tarjeta"><div class="etq">Señas</div><div class="dato" id="r-senas">–</div><div class="nota">faltan</div></div>
+        </div>
+        <div class="tarjeta" id="r-sin-confirmar-caja" hidden>
+          <div class="etq">Todavía no confirmaron</div>
+          <div class="nota" id="r-sin-confirmar"></div>
+        </div>
+        <div class="tarjeta">
+          <div class="etq">Consultas de hoy</div>
+          <div class="dato" id="r-consultas">–</div>
+        </div>
+        <p class="error" id="error-inicio" hidden>No pude cargar el resumen. <button class="chip" id="reintentar">Reintentar</button></p>
+        <div class="frase">Cuidar tu cuerpo también es bienestar</div>
+      </section>
+
+      <!-- CHAT -->
+      <section class="pantalla" id="chat" aria-label="Chat con el Orquestador">
+        <h1>Chat</h1>
+        <p class="bajada">Pedime lo que necesites. Se lo paso al agente que corresponde.</p>
+        <div class="chips">
+          <button class="chip" data-rapido="Pasame el reporte">Reporte</button>
+          <button class="chip" data-rapido="¿Qué turnos tengo mañana?">Turnos de mañana</button>
+          <button class="chip" data-rapido="¿Quién no confirmó?">Quién no confirmó</button>
+        </div>
+        <div class="chat" id="conversacion">
+          <div class="msj orq"><span class="quien">Orquestador</span>Escribime lo que necesites. Por ejemplo: ¿qué turnos tengo mañana?</div>
+        </div>
+        <form class="caja" id="form-chat">
+          <input id="texto-chat" placeholder="Escribime acá..." aria-label="Mensaje para el Orquestador" maxlength="1000" autocomplete="off">
+          <button type="submit" aria-label="Enviar">&#10148;</button>
+        </form>
+      </section>
+
+      <!-- APROBAR -->
+      <section class="pantalla" id="aprobar" aria-label="Aprobar mensajes">
+        <h1>Aprobar</h1>
+        <p class="bajada">Nada sale hacia una clienta sin tu OK.</p>
+        <div id="lista-aprobar"></div>
+      </section>
+
+      <!-- AGENDA -->
+      <section class="pantalla" id="agenda" aria-label="Agenda">
+        <h1>Agenda</h1>
+        <div class="chips">
+          <button class="chip" data-dia="-1" aria-label="Día anterior">&#8249;</button>
+          <button class="chip" data-dia="hoy">Hoy</button>
+          <button class="chip" data-dia="manana">Mañana</button>
+          <button class="chip" data-dia="+1" aria-label="Día siguiente">&#8250;</button>
+        </div>
+        <p class="bajada" id="agenda-dia"></p>
+        <div id="lista-turnos"></div>
+        <p class="nota">Confirmar, mover, cancelar y marcar la seña lo hacés solo vos. Los agentes dejan los turnos pendientes.</p>
+      </section>
+
+      <!-- CLIENTAS -->
+      <section class="pantalla" id="clientas" aria-label="Clientas">
+        <h1>Clientas</h1>
+        <form class="caja" id="form-buscar">
+          <input id="buscar" placeholder="Buscar por nombre o teléfono" aria-label="Buscar clienta" maxlength="60">
+          <button type="submit" aria-label="Buscar">&#9906;</button>
+        </form>
+        <div id="lista-clientas" style="margin-top:12px"></div>
+        <button class="btn" id="abrir-nueva">Cargar una clienta</button>
+        <form class="tarjeta" id="form-clienta" hidden style="margin-top:12px">
+          <label for="c-nombre">Nombre</label>
+          <input id="c-nombre" required maxlength="120">
+          <label for="c-telefono">Teléfono</label>
+          <input id="c-telefono" required maxlength="30" inputmode="tel">
+          <p class="error" id="error-clienta" hidden></p>
+          <button class="btn" type="submit">Guardar</button>
+        </form>
+      </section>
+
+      <!-- MÁS -->
+      <section class="pantalla" id="mas" aria-label="Más">
+        <h1>Más</h1>
+        <h2>Servicios y precios</h2>
+        <div class="tarjeta" id="lista-servicios"></div>
+        <h2>Pautas de la estética</h2>
+        <p class="bajada">Los agentes solo dicen lo que está acá. Tocá una para cambiarla.</p>
+        <div id="lista-pautas"></div>
+        <h2>Horario</h2>
+        <div class="tarjeta" id="lista-horario"></div>
+        <h2>Horarios cerrados</h2>
+        <p class="bajada">Para cerrar un día, escribile al Orquestador en el Chat: "el jueves no atiendo".</p>
+        <div class="tarjeta" id="lista-cierres"></div>
+        <h2>Novedades y promos en la web</h2>
+        <p class="bajada">Para sumar una, escribile al Orquestador: "publicá en la web que..." o "la promo de hoy es...". Las promos vencidas se sacan solas.</p>
+        <div class="tarjeta" id="lista-novedades"></div>
+        <h2>Tareas automáticas</h2>
+        <p class="bajada">Están apagadas hasta probarlas. "Probar" la corre una vez ahora.</p>
+        <div class="tarjeta" id="lista-crons"></div>
+        <h2>Claves</h2>
+        <p class="bajada">Se guardan cifradas. Nunca se muestran.</p>
+        <div class="tarjeta" id="lista-claves"></div>
+        <h2>Actividad</h2>
+        <div class="tarjeta" id="lista-actividad"></div>
+        <button class="btn peligro" id="salir">Salir</button>
+      </section>
+    </main>
+
+    <nav aria-label="Menú">
+      <button class="activo" data-ir="inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+      <button data-ir="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>Chat</button>
+      <button data-ir="aprobar"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Aprobar<span class="badge" id="badge" hidden>0</span></button>
+      <button data-ir="agenda"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Agenda</button>
+      <button data-ir="clientas"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Clientas</button>
+    </nav>
+  </div>
+
+  <div class="aviso" id="aviso" role="status" hidden></div>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

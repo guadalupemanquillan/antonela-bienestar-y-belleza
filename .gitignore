@@ -1,0 +1,46 @@
+# Environment
+.env
+.env.local
+.env.production
+
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Build
+dist/
+build/
+*.egg-info/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Docker
+docker-compose.override.yml
+
+# Testing
+coverage/
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Datos de Antonela (base local con datos de clientas): nunca a GitHub
+data/
+
+# Folletos originales: pueden tener teléfonos o números personales. Quedan solo en la compu.
+Contexto/folleto/
+*.zip
