@@ -60,3 +60,12 @@ EasyPanel guarda cada Deploy: en la app → **Deployments** → elegir el anteri
 - La imagen no lleva `.env`, la base, los documentos del proyecto ni las pruebas.
 - El panel no lo indexa Google (`noindex` y `robots.txt`), pide login y frena los intentos repetidos.
 - Lo público nunca muestra clientas, turnos ni teléfonos personales.
+
+## Link de prueba en Render (gratis, mientras no está el VPS)
+
+Sirve para que Antonela mire la web y el panel. **No es lo definitivo:** en el plan gratis la base se borra cuando el servicio se reinicia y la primera visita tarda casi un minuto en despertar. Google no guarda este link (`SITIO_PRUEBA=1`).
+
+1. render.com → entrar con GitHub → autorizar solo el repositorio `antonela-bienestar-y-belleza`.
+2. **New → Blueprint** → elegir el repositorio. Render lee `render.yaml` (Docker, plan Free, claves al azar).
+3. Completar a mano `PANEL_USUARIO` y `PANEL_CONTRASENA` (mínimo 10 caracteres). No se anotan en el proyecto ni se mandan por WhatsApp.
+4. **Apply** y esperar el primer Deploy (unos minutos). El link queda como `https://antonela-bienestar-y-belleza.onrender.com` (web) y `/panel`.

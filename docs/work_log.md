@@ -144,3 +144,8 @@ Chronological record of all meaningful work. Each entry covers one infrastructur
 - **Verificación**: promo de prueba creada por el CLI y aprobada en la base local → se ve en la web con cuenta regresiva; sin errores en la consola. (Vence sola hoy; la base local se reinicia antes de publicar.) `docker build` no se pudo probar: Docker Desktop apagado.
 - **Security Check**: pass. Promos con aprobación; la IA no agrega números; nada de clientas en lo público; imagen sin secretos.
 - **Tests**: 7 nuevos. Total 97 en verde con `.venv`.
+
+## 2026-12-01 — Repositorio en GitHub y link de prueba en Render (IT-10)
+- git iniciado y subido al repo privado de Guada (rama main). Fuera del repo: `.env`, `data/`, `Contexto/folleto/` (pueden tener números personales), `*.zip`.
+- `render.yaml` (Blueprint, Docker, plan Free) para un link de prueba. Cambios: el servidor usa `PORT` si existe; `SITIO_PRUEBA=1` pone `noindex` y robots `Disallow: /`; ENCRYPTION_KEY que no es Fernet (la que genera Render) se deriva con SHA-256 si tiene 32+ caracteres; `PANEL_USUARIO`/`PANEL_CONTRASENA` crean el usuario al arrancar solo si no existe (Render gratis no tiene consola).
+- Seguridad: las variables del panel las carga Guada en Render (sync: false), nunca en el repo. 100 pruebas pasan.

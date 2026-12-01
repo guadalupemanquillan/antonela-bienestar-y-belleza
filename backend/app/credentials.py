@@ -4,6 +4,8 @@
 - El panel solo dice si una clave está "cargada" o "falta": nunca devuelve el valor.
 - Solo se aceptan los nombres de la lista (no se guarda cualquier cosa).
 """
+import base64
+import hashlib
 import os
 
 from cryptography.fernet import Fernet, InvalidToken
@@ -28,7 +30,12 @@ class Credenciales:
         try:
             self.fernet = Fernet(clave.encode("ascii") if isinstance(clave, str) else clave)
         except (ValueError, TypeError):
-            raise CredencialError("Falta ENCRYPTION_KEY en el .env o no es válida.")
+            # Servidores que generan la clave solos (Render) no la dan en formato Fernet:
+            # si es larga y al azar, se deriva una clave Fernet de ella.
+            if isinstance(clave, str) and len(clave) >= 32:
+                self.fernet = Fernet(base64.urlsafe_b64encode(hashlib.sha256(clave.encode("utf-8")).digest()))
+            else:
+                raise CredencialError("Falta ENCRYPTION_KEY en el .env o no es válida.")
         self.almacen = almacen
 
     def guardar(self, nombre, valor, actor):

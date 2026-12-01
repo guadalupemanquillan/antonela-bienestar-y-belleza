@@ -3,6 +3,7 @@
 Necesitan las dependencias de requirements.txt (correr con .venv). Si no están, se saltean.
 Usan una base temporal, un secreto de prueba y una contraseña de prueba generados acá.
 """
+import os
 import secrets
 import tempfile
 import unittest
@@ -177,3 +178,52 @@ class TestCredenciales(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(HAY_DEPENDENCIAS, "faltan las dependencias de la API (usar .venv)")
+class TestLinkDePrueba(unittest.TestCase):
+    """Render: claves que inventa el servidor, Google afuera y usuario desde variables."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.alm = AlmacenLocal(Path(self.tmp.name) / "t.db")
+        self.viejas = {k: os.environ.get(k) for k in ("SITIO_PRUEBA", "PANEL_USUARIO", "PANEL_CONTRASENA")}
+
+    def tearDown(self):
+        for k, v in self.viejas.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+        self.alm.cerrar()
+        self.tmp.cleanup()
+
+    def test_clave_larga_no_fernet_sirve(self):
+        clave = secrets.token_hex(32)   # no es formato Fernet
+        Credenciales(self.alm, clave).guardar("LLM_API_KEY", "abc", ANTONELA)
+        self.assertEqual(Credenciales(self.alm, clave).leer("LLM_API_KEY"), "abc")
+        with self.assertRaises(CredencialError):
+            Credenciales(self.alm, "corta")
+
+    def test_sitio_prueba_no_se_indexa(self):
+        os.environ["SITIO_PRUEBA"] = "1"
+        c = TestClient(crear_app(load_config(), self.alm, secreto=secrets.token_urlsafe(48), clave_cifrado=nueva_clave()))
+        r = c.get("/robots.txt")
+        self.assertIn("Disallow: /\n", r.text)
+        self.assertEqual(r.headers.get("X-Robots-Tag"), "noindex, nofollow")
+        os.environ["SITIO_PRUEBA"] = ""
+        r = c.get("/robots.txt")
+        self.assertNotIn("X-Robots-Tag", r.headers)
+        self.assertIn("Allow: /\n", r.text)
+
+    def test_usuario_desde_variables_no_pisa(self):
+        from app.auth import coincide
+        from app.servidor import usuario_desde_variables
+        os.environ.pop("PANEL_USUARIO", None)
+        self.assertFalse(usuario_desde_variables(self.alm))
+        os.environ["PANEL_USUARIO"] = "anto"
+        os.environ["PANEL_CONTRASENA"] = "una-clave-larga-1"
+        self.assertTrue(usuario_desde_variables(self.alm))
+        os.environ["PANEL_CONTRASENA"] = "otra-clave-larga-2"
+        self.assertFalse(usuario_desde_variables(self.alm))
+        self.assertTrue(coincide("una-clave-larga-1", self.alm.usuario("anto")["contrasena_hash"]))

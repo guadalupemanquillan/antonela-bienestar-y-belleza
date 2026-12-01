@@ -1,0 +1,27 @@
+# Link de PRUEBA en Render (gratis) para que Antonela vea la web y el panel.
+# Lo definitivo es el VPS con EasyPanel (deployment/docs/deployment_guide.md).
+# En el plan gratis la base se borra cuando el servicio se reinicia: es solo para mirar.
+services:
+  - type: web
+    name: antonela-bienestar-y-belleza
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /robots.txt
+    envVars:
+      - key: SITIO_PRUEBA          # Google no guarda este link
+        value: "1"
+      - key: JWT_SECRET            # Render la inventa al azar
+        generateValue: true
+      - key: ENCRYPTION_KEY        # Render la inventa al azar
+        generateValue: true
+      - key: JWT_EXPIRATION
+        value: "43200"
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      - key: PANEL_USUARIO         # la escribe Guada en Render, no va en el proyecto
+        sync: false
+      - key: PANEL_CONTRASENA      # la escribe Guada en Render, no va en el proyecto
+        sync: false

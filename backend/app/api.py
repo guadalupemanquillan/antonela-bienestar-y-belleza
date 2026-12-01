@@ -7,6 +7,7 @@ Reglas:
 - La base se usa de a un pedido por vez (candado), porque SQLite es un solo archivo.
 """
 import json
+import os
 import re
 import threading
 from html import escape
@@ -99,6 +100,10 @@ def crear_app(cfg, almacen, secreto=None, clave_cifrado=None):
         return JSONResponse({"error": "interno", "message": "Algo falló. No se perdió nada. Probá de nuevo."},
                             status_code=500)
 
+    def sitio_prueba():
+        """Link de prueba (por ejemplo en Render): que Google no lo guarde."""
+        return os.environ.get("SITIO_PRUEBA", "") == "1"
+
     @app.middleware("http")
     async def _cabeceras(request, call_next):
         r = await call_next(request)
@@ -110,6 +115,8 @@ def crear_app(cfg, almacen, secreto=None, clave_cifrado=None):
             "font-src https://fonts.gstatic.com; script-src 'self'; frame-ancestors 'none'")
         if request.url.path.startswith("/api/"):
             r.headers["Cache-Control"] = "no-store"
+        if sitio_prueba():
+            r.headers["X-Robots-Tag"] = "noindex, nofollow"
         return r
 
     def antonela(cred: HTTPAuthorizationCredentials = Depends(portador)):
@@ -316,8 +323,10 @@ def crear_app(cfg, almacen, secreto=None, clave_cifrado=None):
 
     @app.get("/robots.txt")
     def robots():
+        if sitio_prueba():
+            return PlainTextResponse("User-agent: *\nDisallow: /\n")
         dominio = contacto_negocio().get("dominio", "").rstrip("/")
-        texto = "User-agent: *\nAllow: /\nDisallow: /panel\nDisallow: /api/\n"
+        texto ="User-agent: *\nAllow: /\nDisallow: /panel\nDisallow: /api/\n"
         if dominio:
             texto += "Sitemap: %s/sitemap.xml\n" % dominio
         return PlainTextResponse(texto)

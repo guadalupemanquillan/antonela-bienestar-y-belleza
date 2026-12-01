@@ -72,6 +72,19 @@ def crear_usuario():
     return 0
 
 
+def usuario_desde_variables(almacen):
+    """Para servidores sin consola (Render gratis): si el servidor tiene PANEL_USUARIO y PANEL_CONTRASENA
+    y ese usuario todavía no existe, lo crea. Si ya existe, no lo toca. La contraseña nunca se muestra."""
+    from .auth import hashear
+    usuario = os.environ.get("PANEL_USUARIO", "").strip()
+    contrasena = os.environ.get("PANEL_CONTRASENA", "")
+    if not usuario or not contrasena or almacen.usuario(usuario):
+        return False
+    almacen.guardar_usuario(usuario, hashear(contrasena))
+    print("Creé el usuario del panel desde las variables del servidor.")
+    return True
+
+
 def servir():
     import uvicorn
     from .api import crear_app
@@ -80,11 +93,13 @@ def servir():
     try:
         almacen = crear_almacen(load_config())
         cargar_negocio(almacen)   # la primera vez carga precios, horario y pautas; después no pisa nada
+        usuario_desde_variables(almacen)
         app = crear_app(load_config(), almacen)
     except (AuthError, CredencialError) as e:
         print(str(e), "Corré primero: python -m app.servidor preparar (o cargá las variables en el servidor)")
         return 1
-    puerto = int(os.environ.get("APP_PORT", "8000"))
+    # Render avisa el puerto en PORT; EasyPanel y la compu usan APP_PORT.
+    puerto = int(os.environ.get("PORT") or os.environ.get("APP_PORT", "8000"))
     host = os.environ.get("APP_HOST", "127.0.0.1")
     print("Web en http://%s:%d  ·  Panel en http://%s:%d/panel" % (host, puerto, host, puerto))
     # Detrás del proxy del servidor (EasyPanel), la IP real de cada visita viene en las cabeceras.
