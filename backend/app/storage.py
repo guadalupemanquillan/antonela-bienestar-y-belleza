@@ -27,6 +27,22 @@ ESTADOS_APROBACION = ("esperando", "aprobado", "descartado")
 CAMPOS_CLIENTA = ("nombre", "telefono", "origen", "ultima_visita")
 CAMPOS_SERVICIO = ("nombre", "precio", "duracion_min", "volver_cada_dias", "activo")
 
+TIPOS_APROBACION = ("mensaje", "web", "instagram")
+_TABLA_APROBACIONES = """CREATE TABLE IF NOT EXISTS {nombre} (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    agente TEXT NOT NULL,
+    clienta_id INTEGER REFERENCES clientas (id),
+    tipo TEXT NOT NULL DEFAULT 'mensaje' CHECK (tipo IN ('mensaje', 'web', 'instagram')),
+    borrador TEXT NOT NULL,
+    texto_final TEXT,
+    estado TEXT NOT NULL DEFAULT 'esperando' CHECK (estado IN ('esperando', 'aprobado', 'descartado')),
+    creado TEXT NOT NULL,
+    decidido TEXT,
+    decidido_por TEXT
+);
+"""
+_COLUMNAS_APROBACIONES = "id, agente, clienta_id, tipo, borrador, texto_final, estado, creado, decidido, decidido_por"
+
 ESQUEMA = """
 CREATE TABLE IF NOT EXISTS clientas (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -89,19 +105,7 @@ CREATE TABLE IF NOT EXISTS turnos (
     actualizado TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_turnos_inicio ON turnos (inicio);
-CREATE TABLE IF NOT EXISTS aprobaciones (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    agente TEXT NOT NULL,
-    clienta_id INTEGER REFERENCES clientas (id),
-    tipo TEXT NOT NULL DEFAULT 'mensaje' CHECK (tipo IN ('mensaje', 'web')),
-    borrador TEXT NOT NULL,
-    texto_final TEXT,
-    estado TEXT NOT NULL DEFAULT 'esperando' CHECK (estado IN ('esperando', 'aprobado', 'descartado')),
-    creado TEXT NOT NULL,
-    decidido TEXT,
-    decidido_por TEXT
-);
-CREATE INDEX IF NOT EXISTS idx_aprobaciones_estado ON aprobaciones (estado);
+""" + _TABLA_APROBACIONES.format(nombre="aprobaciones") + """CREATE INDEX IF NOT EXISTS idx_aprobaciones_estado ON aprobaciones (estado);
 CREATE TABLE IF NOT EXISTS bloqueos (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     fecha TEXT NOT NULL,
@@ -127,6 +131,19 @@ CREATE TABLE IF NOT EXISTS borradores_web (
     clase TEXT NOT NULL DEFAULT 'novedad' CHECK (clase IN ('novedad', 'promo')),
     vence TEXT
 );
+CREATE TABLE IF NOT EXISTS piezas_contenido (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    fecha TEXT NOT NULL,
+    tema TEXT NOT NULL,
+    titulo TEXT NOT NULL,
+    pilar TEXT NOT NULL DEFAULT '',
+    molde TEXT NOT NULL DEFAULT '',
+    formato TEXT NOT NULL CHECK (formato IN ('carrusel', 'reel')),
+    origen TEXT NOT NULL CHECK (origen IN ('banco', 'ia')),
+    aprobacion_id INTEGER REFERENCES aprobaciones (id),
+    creado TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_piezas_fecha ON piezas_contenido (fecha);
 CREATE TABLE IF NOT EXISTS usuarios (
     usuario TEXT PRIMARY KEY,
     contrasena_hash TEXT NOT NULL,
@@ -217,6 +234,7 @@ class AlmacenLocal:
         if "tipo" not in columnas:
             self.db.execute("ALTER TABLE aprobaciones ADD COLUMN tipo TEXT NOT NULL DEFAULT 'mensaje'"
                             " CHECK (tipo IN ('mensaje', 'web'))")
+        self._sumar_tipo_instagram()
         columnas = [f[1] for f in self.db.execute("PRAGMA table_info(novedades)").fetchall()]
         if "clase" not in columnas:
             self.db.execute("ALTER TABLE novedades ADD COLUMN clase TEXT NOT NULL DEFAULT 'novedad'"
@@ -224,6 +242,23 @@ class AlmacenLocal:
         if "vence" not in columnas:
             self.db.execute("ALTER TABLE novedades ADD COLUMN vence TEXT")
         self.db.commit()
+
+    def _sumar_tipo_instagram(self):
+        """Bases creadas antes de UJ-7: la cola no aceptaba el tipo "instagram".
+        SQLite no deja cambiar un CHECK: se copia la tabla tal cual a una nueva (no se pierde nada)."""
+        sql = self.db.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'aprobaciones'").fetchone()[0]
+        if "'instagram'" in sql:
+            return
+        self.db.commit()
+        self.db.execute("PRAGMA foreign_keys = OFF")
+        try:
+            self.db.executescript(
+                "BEGIN;" + _TABLA_APROBACIONES.format(nombre="aprobaciones_nueva")
+                + "INSERT INTO aprobaciones_nueva (%s) SELECT %s FROM aprobaciones;" % (_COLUMNAS_APROBACIONES, _COLUMNAS_APROBACIONES)
+                + "DROP TABLE aprobaciones; ALTER TABLE aprobaciones_nueva RENAME TO aprobaciones;"
+                + "CREATE INDEX IF NOT EXISTS idx_aprobaciones_estado ON aprobaciones (estado); COMMIT;")
+        finally:
+            self.db.execute("PRAGMA foreign_keys = ON")
 
     def cerrar(self):
         self.db.close()
@@ -404,7 +439,15 @@ class AlmacenLocal:
     def aprobaciones(self, estado="esperando"):
         return self._varios("SELECT * FROM aprobaciones WHERE estado = ? ORDER BY id", (estado,))
 
-    def contar_aprobaciones(self, estado="esperando"):
+    def ultimas_aprobadas(self, tipo, limite=5):
+        """Las últimas aprobadas de un tipo (la más nueva primero). Para ver el contenido ya aprobado."""
+        return self._varios("SELECT * FROM aprobaciones WHERE estado = 'aprobado' AND tipo = ?"
+                            " ORDER BY decidido DESC, id DESC LIMIT ?", (tipo, int(limite)))
+
+    def contar_aprobaciones(self, estado="esperando", tipo=None):
+        if tipo:
+            return self.db.execute("SELECT COUNT(*) FROM aprobaciones WHERE estado = ? AND tipo = ?",
+                                   (estado, tipo)).fetchone()[0]
         return self.db.execute("SELECT COUNT(*) FROM aprobaciones WHERE estado = ?",
                                (estado,)).fetchone()[0]
 
@@ -497,6 +540,27 @@ class AlmacenLocal:
         cur = self.db.execute("UPDATE novedades SET activo = 0, actualizado = ? WHERE id = ? AND activo = 1", (_ahora(), id_))
         self.db.commit()
         return cur.rowcount == 1
+
+    # --- piezas de contenido para Instagram (UJ-7): lo que propuso el equipo, para no repetir ---
+
+    def guardar_pieza(self, fecha, tema, titulo, pilar, molde, formato, origen, aprobacion_id):
+        cur = self.db.execute(
+            "INSERT INTO piezas_contenido (fecha, tema, titulo, pilar, molde, formato, origen, aprobacion_id, creado)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (fecha, tema, titulo, pilar, molde, formato, origen, aprobacion_id, _ahora()))
+        self.db.commit()
+        return cur.lastrowid
+
+    def piezas(self, limite=60, fecha=None):
+        """Las últimas piezas (la más nueva primero), con el estado de su aprobación."""
+        sql, params = ("SELECT p.*, a.estado AS estado FROM piezas_contenido p"
+                       " LEFT JOIN aprobaciones a ON a.id = p.aprobacion_id"), []
+        if fecha:
+            sql += " WHERE p.fecha = ?"
+            params.append(fecha)
+        sql += " ORDER BY p.id DESC LIMIT ?"
+        params.append(int(limite))
+        return self._varios(sql, params)
 
     # --- usuarios del panel (solo Antonela, rol admin) y claves cifradas (nivel 3) ---
 

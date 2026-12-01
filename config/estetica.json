@@ -1,0 +1,104 @@
+{
+  "_comentario": "La estética virtual del panel (pestaña 'Mi estética'): en qué sala está cada agente y qué le cuenta a Antonela de sí mismo. Se puede editar. Si un agente no está 'construido' en config/agents.json, aparece como 'Todavía no llega'. Nada de esto le da permisos a nadie: los permisos están en el código.",
+  "salas": [
+    {
+      "id": "recepcion",
+      "nombre": "Recepción",
+      "frase": "Donde llega todo lo que pedís",
+      "agentes": ["orquestador", "recepcionista", "datos"]
+    },
+    {
+      "id": "agenda",
+      "nombre": "Mesa de turnos",
+      "frase": "Horarios, señas y recordatorios",
+      "agentes": ["agenda", "recordatorios"]
+    },
+    {
+      "id": "estudio",
+      "nombre": "Estudio de contenido",
+      "frase": "Tu Instagram de todos los días",
+      "agentes": ["contenido"]
+    },
+    {
+      "id": "web",
+      "nombre": "Oficina de la web",
+      "frase": "Tu página siempre al día",
+      "agentes": ["jefe_web", "actualizacion_web"]
+    },
+    {
+      "id": "clientas",
+      "nombre": "Sala de clientas",
+      "frase": "Que vuelvan y te recomienden",
+      "agentes": ["seguimiento", "no_vuelven", "resenas"]
+    }
+  ],
+  "agentes": {
+    "orquestador": {
+      "nombre": "Orquestador",
+      "puesto": "Coordina a todo el equipo",
+      "hace": "Recibe lo que le pedís en el Chat y se lo pasa al agente que corresponde. Arma tu reporte del día y cierra o abre horarios cuando se lo pedís.",
+      "nunca": "No hace el trabajo de los demás. No confirma, mueve ni cancela turnos, no toca plata y no borra nada."
+    },
+    "recepcionista": {
+      "nombre": "Recepcionista",
+      "puesto": "Contesta las consultas",
+      "hace": "Va a preparar la respuesta a cada consulta de WhatsApp con tus precios, packs y pautas, para que vos la apruebes.",
+      "nunca": "No manda nada sin tu OK, no inventa precios ni promete descuentos."
+    },
+    "datos": {
+      "nombre": "Datos",
+      "puesto": "Ordena tus clientas",
+      "hace": "Va a cargar tus clientas y sus contactos en una sola lista, sin repetidas.",
+      "nunca": "No borra clientas y no les escribe."
+    },
+    "agenda": {
+      "nombre": "Agenda",
+      "puesto": "Ofrece horarios",
+      "hace": "Va a buscar los horarios libres, pedir la seña y dejar el turno pendiente para que vos lo confirmes.",
+      "nunca": "No confirma, no mueve y no cancela turnos: eso lo hacés vos."
+    },
+    "recordatorios": {
+      "nombre": "Recordatorios",
+      "puesto": "Recuerda los turnos",
+      "hace": "Va a preparar el recordatorio del día anterior y avisarte quién no confirmó.",
+      "nunca": "No cancela turnos ni cobra."
+    },
+    "contenido": {
+      "nombre": "Equipo de contenido",
+      "puesto": "Radar, Guionista, Editora y Diseñadora",
+      "equipo": ["Radar", "Guionista", "Editora", "Diseñadora"],
+      "hace": "El Radar elige el tema del día, la Guionista escribe, la Editora revisa y la Diseñadora arma la guía para Canva. Te deja la publicación en Aprobar.",
+      "nunca": "No publica nada solo, no inventa precios ni resultados y no usa fotos de clientas."
+    },
+    "jefe_web": {
+      "nombre": "Jefe de web",
+      "puesto": "Cuida tu página y Google",
+      "hace": "Revisa tu web y te dice qué conviene mejorar para que te encuentren en Trelew.",
+      "nunca": "No cambia la web: solo te avisa."
+    },
+    "actualizacion_web": {
+      "nombre": "Actualización de la web",
+      "puesto": "Sube novedades y promos",
+      "hace": "Arma las novedades y promos que le pedís y, con tu OK, las publica en la web.",
+      "nunca": "No publica sin tu OK ni agrega precios que vos no dijiste."
+    },
+    "seguimiento": {
+      "nombre": "Seguimiento",
+      "puesto": "Pregunta cómo les fue",
+      "hace": "Va a preparar un mensaje para cada clienta después de su sesión.",
+      "nunca": "No manda nada sin tu OK."
+    },
+    "no_vuelven": {
+      "nombre": "Clientas que no vuelven",
+      "puesto": "Las invita a volver",
+      "hace": "Va a encontrar a las clientas que hace mucho no vienen y preparar una invitación.",
+      "nunca": "No manda nada sin tu OK ni ofrece descuentos fuera de tus packs."
+    },
+    "resenas": {
+      "nombre": "Reseñas",
+      "puesto": "Pide recomendaciones",
+      "hace": "Va a preparar el pedido de reseña para las clientas contentas.",
+      "nunca": "No manda nada sin tu OK."
+    }
+  }
+}

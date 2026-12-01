@@ -4,7 +4,8 @@
 
 ## Navigation Structure
 
-- **Barra de abajo fija** con 5 botones grandes (ícono + palabra): **Inicio · Chat · Aprobar · Agenda · Clientas**.
+- **Barra de abajo fija** con 6 botones (ícono + palabra): **Inicio · Estética · Chat · Aprobar · Agenda · Clientas**.
+  - "Estética" (UJ-15): la estética virtual con los agentes por sala; al tocar uno se abre su ficha (qué hace, lo que nunca hace, lo que hizo hoy).
   - "Aprobar" muestra un numerito con cuántos mensajes esperan su OK.
 - **"Más"** (arriba a la derecha, en Inicio): Servicios y precios · Pautas · Horario · Claves · Actividad · Salir.
 - El panel vive en `/panel` (la dirección principal `/` es la página web pública). Rutas internas del panel: `/chat`, `/aprobar`, `/agenda`, `/clientas`, `/clientas/:id`, `/mas/servicios`, `/mas/pautas`, `/mas/horario`, `/mas/claves`, `/mas/actividad`.

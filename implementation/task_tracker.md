@@ -22,11 +22,16 @@
 | UJ-5 | UJ | Recordatorios: día anterior y confirmación | M1 | pending | no | no | Cron diario. Avisa quién no confirmó |
 | IT-9 | IT | Conexión WhatsApp API (número nuevo) | M2 | blocked | no | no | Chip nuevo + verificación de Meta + servidor |
 | UJ-6 | UJ | Todo lo anterior por WhatsApp real | M2 | blocked | no | no | Depende de IT-9 |
-| UJ-7 | UJ | Equipo de contenido para Instagram | M3 | pending | no | no | Día 13: Radar, Guionista, Editora, Diseñadora (adaptado). Antonela aprueba antes de publicar |
+| UJ-7 | UJ | Equipo de contenido para Instagram | M3 | completed | yes | no | Día 13: Radar, Guionista, Editora, Diseñadora (adaptado). Una publicación por día en Aprobar ("Para Instagram"), aprobar copia el texto y no publica. Banco de 12 piezas del folleto. Cron `contenido_diario` apagado. Falta: llave de IA y 3 pruebas reales con Antonela |
 | UJ-8 | UJ | Página web mobile-first con su marca + Actualización | M4 | in_progress | yes | no | Web hecha (en `/`, datos en vivo, SEO local). Agente de Actualización hecho (novedades con aprobación). Falta: dominio, fotos reales, WhatsApp nuevo. Publicada en Render como link de prueba |
 | UJ-9 | UJ | Jefe de web y SEO (Trelew, Google Maps) | M4 | completed | yes | no | Revisión semanal (cron apagado), SEO local en la web, guía de Google Maps en `skills/jefe_web/seo-local-trelew.md` |
 | UJ-13 | UJ | Antonela cierra o abre horarios por chat y la web se actualiza | M4 | completed | yes | no | Skill `cerrar-horarios`; no toca turnos dados, avisa |
 | UJ-14 | UJ | Promociones del día en la web, pedidas por chat | M4 | completed | yes | no | Skill `publicar-promo`; con OK; se van solas al vencer |
+| UJ-15 | UJ | "Mi estética": los agentes trabajando en el panel | M3 | completed | yes | no | Pedido de Guada (DEC-11). Pestaña Estética: salas, estado, ficha con lo que hizo hoy. `config/estetica.json` |
+| UJ-16 | UJ | Mi biblioteca: fotos, videos y notas | M3 | pending | no | no | DEC-11. Guardado permanente: VPS o Supabase Storage (en Render gratis se borra) |
+| UJ-17 | UJ | Diseñadora con imágenes de su marca, 3 por día | M3 | pending | no | no | DEC-11. Placas terminadas con fondo, colores, letras y logo; fotos de la biblioteca |
+| UJ-18 | UJ | Editora de video para Instagram | M3 | blocked | no | no | DEC-11. Necesita el VPS (ffmpeg). Subtítulos con llave de IA |
+| UJ-19 | UJ | Publicar en Instagram solo lo aprobado | M3 | blocked | no | no | DEC-11. Necesita Instagram profesional + página de Facebook + permiso de Meta |
 | UJ-10 | UJ | Seguimiento post tratamiento | M5 | pending | no | no | Cron después de cada turno |
 | UJ-11 | UJ | Clientas que no vuelven | M5 | pending | no | no | Cron semanal; 30 días por defecto |
 | UJ-12 | UJ | Reseñas y recomendaciones | M5 | pending | no | no | |
@@ -38,7 +43,7 @@
 - **M0 Base:** IT-1, IT-2, IT-8, IT-13, IT-11, IT-5, IT-6, IT-7, IT-12 (IT-3 e IT-4 cuando haya cuentas).
 - **M1 Turnos:** UJ-1 a UJ-5.
 - **M2 WhatsApp real:** IT-9, UJ-6.
-- **M3 Contenido:** UJ-7. **M4 Web:** UJ-8, UJ-9. **M5 Fidelización:** UJ-10 a UJ-12.
+- **M3 Contenido:** UJ-7, UJ-15 a UJ-19. **M4 Web:** UJ-8, UJ-9. **M5 Fidelización:** UJ-10 a UJ-12.
 - **M6 Opera solo:** IT-10, IT-14, IT-15.
 
 Correr `/review` al cerrar cada milestone. Cada agente se prueba con 3 pedidos reales antes de pasar al siguiente (regla del curso, Día 15).

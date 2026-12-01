@@ -72,7 +72,12 @@ POST /aprobaciones/{id}/descartar
 Auth: required (admin)
 Response 200: { id, estado: "descartado" }
 Response 409: { error: "ya_decidida", ... }
+
+GET /instagram/aprobadas          // UJ-7: lo último aprobado para Instagram (no publica nada)
+Auth: required
+Response 200: [{ id, texto, decidido }]   // máximo 5, la más nueva primero
 ```
+`tipo` de una aprobación: `mensaje` (para una clienta), `web` (novedad o promo: al aprobarla se publica en la web) o `instagram` (contenido del día: aprobarla no publica nada; el panel copia el texto del posteo).
 
 ### Clientas y fichas (UJ-2)
 ```
@@ -138,6 +143,17 @@ PUT /credenciales/{nombre}
 Request: { valor: string }    // se guarda cifrado con ENCRYPTION_KEY
 ```
 Nombres: `LLM_API_KEY`, `SUPABASE_URL`, `SUPABASE_KEY`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID`, `WHATSAPP_VERIFY_TOKEN`.
+
+### Mi estética (los agentes trabajando)
+```
+GET /estetica
+Auth: required
+Response 200: { salas: [{ id, nombre, frase, agentes: [{ id, nombre, puesto, equipo[], hace, nunca,
+                estado: "trabajando"|"trabajo_hoy"|"tranquilo"|"no_llega", cosas_hoy, para_aprobar,
+                hoy: [{ hora, texto }], tareas_automaticas_hoy }] }],
+                resumen: { armados, total, trabajando, cosas_hoy } }   // solo lee; sin datos de clientas
+```
+Salas y textos en `config/estetica.json`. "trabajando" = hizo algo en los últimos 10 minutos.
 
 ### Actividad
 ```

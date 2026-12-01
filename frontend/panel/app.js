@@ -70,7 +70,7 @@
   $("salir").addEventListener("click", salir);
 
   // ---------- navegación ----------
-  var CARGAR = { inicio: cargarInicio, aprobar: cargarAprobar, agenda: cargarAgenda, clientas: cargarClientas, mas: cargarMas };
+  var CARGAR = { inicio: cargarInicio, estetica: cargarEstetica, aprobar: cargarAprobar, agenda: cargarAgenda, clientas: cargarClientas, mas: cargarMas };
   function ir(pantalla) {
     document.querySelectorAll("nav button").forEach(function (b) { b.classList.toggle("activo", b.dataset.ir === pantalla); });
     document.querySelectorAll(".pantalla").forEach(function (s) { s.classList.toggle("activa", s.id === pantalla); });
@@ -127,23 +127,58 @@
   document.querySelectorAll("[data-rapido]").forEach(function (b) { b.addEventListener("click", function () { charlar(b.dataset.rapido); }); });
 
   // ---------- aprobar ----------
+  // Contenido para Instagram: el texto del posteo va entre "TEXTO DEL POSTEO" y las placas o el guion.
+  function textoPosteo(t) {
+    var i = t.indexOf("TEXTO DEL POSTEO");
+    if (i < 0) return t.trim();
+    var r = t.slice(i + "TEXTO DEL POSTEO".length);
+    ["PLACAS PARA CANVA", "GUION PARA GRABAR"].forEach(function (h) { var j = r.indexOf(h); if (j >= 0) r = r.slice(0, j); });
+    return r.trim();
+  }
+  function copiarALaVieja(t) {
+    var area = el("textarea", { style: "position:fixed;top:0;opacity:0", readonly: "" }); area.value = t;
+    document.body.appendChild(area); area.select(); area.setSelectionRange(0, t.length);
+    var ok = false; try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(area);
+    return ok;
+  }
+  function copiar(t) {
+    // Primero a la vieja (anda en el mismo toque, también en celulares viejos); si no, la forma nueva.
+    if (copiarALaVieja(t)) return Promise.resolve();
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+    return Promise.reject(new Error("no se pudo copiar"));
+  }
   function cargarAprobar() {
     var lista = $("lista-aprobar");
     pedir("GET", "/aprobaciones").then(function (filas) {
       limpiar(lista);
       if (!filas.length) { lista.appendChild(vacio("No hay mensajes esperando tu OK.", "Cuando un agente prepare una respuesta, aparece acá.")); return; }
       filas.forEach(function (a) {
+        var insta = a.tipo === "instagram";
         var texto = el("textarea", { "aria-label": "Texto del mensaje", maxlength: "4000" }); texto.value = a.borrador; texto.hidden = true;
+        if (insta) texto.style.minHeight = "60vh";
+        var actual = function () { return texto.hidden ? a.borrador : texto.value; };
         var cuerpo = el("p", { texto: a.borrador, style: "white-space:pre-line" });
         var corregir = el("button", { clase: "btn suave", texto: "Corregir" });
         corregir.addEventListener("click", function () { texto.hidden = false; cuerpo.hidden = true; corregir.hidden = true; texto.focus(); });
         lista.appendChild(el("div", { clase: "tarjeta" }, [
-          el("div", { clase: "etq", texto: (a.tipo === "web" ? "Para la web · " : a.clienta ? "Para " + a.clienta.nombre + " · " : "") + a.nombre_agente }),
+          el("div", { clase: "etq", texto: (a.tipo === "web" ? "Para la web · " : insta ? "Para Instagram · " : a.clienta ? "Para " + a.clienta.nombre + " · " : "") + a.nombre_agente }),
+          insta ? el("p", { clase: "nota", texto: "Aprobar no publica nada: copia el texto del posteo para que lo pegues en Instagram." }) : null,
           cuerpo, texto,
+          insta ? el("button", { clase: "btn suave", texto: "Copiar texto del posteo", click: function () {
+            copiar(textoPosteo(actual())).then(function () { aviso("Copiado. Pegalo en Instagram."); },
+              function () { aviso("No se pudo copiar. Tocá Corregir y copialo a mano."); });
+          } }) : null,
           el("div", { clase: "botones" }, [
             el("button", { clase: "btn", texto: "Aprobar", click: function () {
+              // Se copia en el mismo toque (el celular solo deja copiar justo cuando tocás).
+              var copiado = insta ? copiar(textoPosteo(actual())).then(function () { return true; }, function () { return false; }) : null;
               pedir("POST", "/aprobaciones/" + a.id + "/aprobar", { texto_final: texto.hidden ? null : texto.value })
-                .then(function () { aviso("Aprobado."); cargarAprobar(); }).catch(function (e) { aviso(e.message); });
+                .then(function () { return copiado; })
+                .then(function (ok) {
+                  aviso(!insta ? "Aprobado." : ok ? "Aprobado. Copié el texto del posteo: pegalo en Instagram." : "Aprobado.");
+                  cargarAprobar();
+                }).catch(function (e) { aviso(e.message); });
             } }),
             corregir,
             el("button", { clase: "btn peligro", texto: "Descartar", click: function () {
@@ -155,7 +190,113 @@
         ]));
       });
     }).catch(function (e) { limpiar(lista).appendChild(vacio(e.message)); });
+    cargarListasInstagram();
   }
+  // Lo ya aprobado para Instagram: queda a mano para copiar el texto y armar las placas en Canva.
+  function cargarListasInstagram() {
+    var lista = $("lista-instagram");
+    pedir("GET", "/instagram/aprobadas").then(function (filas) {
+      limpiar(lista);
+      $("titulo-listas").hidden = !filas.length;
+      filas.forEach(function (f) {
+        var cuerpo = el("p", { texto: f.texto, style: "white-space:pre-line", hidden: "" });
+        var ver = el("button", { clase: "btn suave", texto: "Ver placas y guía" });
+        ver.addEventListener("click", function () { cuerpo.hidden = !cuerpo.hidden; ver.textContent = cuerpo.hidden ? "Ver placas y guía" : "Ocultar"; });
+        lista.appendChild(el("div", { clase: "tarjeta" }, [
+          el("div", { clase: "etq", texto: "Aprobada · Para Instagram" }),
+          el("p", { texto: f.texto.split("\n").slice(0, 2).join(" · ") }),
+          cuerpo,
+          el("div", { clase: "botones", style: "grid-template-columns:1fr 1fr" }, [
+            el("button", { clase: "btn", texto: "Copiar texto", click: function () {
+              copiar(textoPosteo(f.texto)).then(function () { aviso("Copiado. Pegalo en Instagram."); },
+                function () { aviso("No se pudo copiar. Tocá Ver y copialo a mano."); });
+            } }),
+            ver
+          ])
+        ]));
+      });
+    }).catch(function () { $("titulo-listas").hidden = true; limpiar(lista); });
+  }
+
+  // ---------- mi estética: los agentes trabajando ----------
+  var ESTADO_AGENTE = {
+    trabajando: "Trabajando ahora",
+    trabajo_hoy: null,              // "Hizo N cosas hoy"
+    tranquilo: "Esperando un pedido",
+    no_llega: "Todavía no llega"
+  };
+  function iniciales(nombre) {
+    var p = nombre.split(" ").filter(function (x) { return x.length > 2 || x === nombre; });
+    return ((p[0] || nombre).charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : "")).toUpperCase();
+  }
+  function textoEstado(a) {
+    if (a.estado === "trabajo_hoy") return a.cosas_hoy === 1 ? "Hizo 1 cosa hoy" : "Hizo " + a.cosas_hoy + " cosas hoy";
+    return ESTADO_AGENTE[a.estado] || "";
+  }
+  function avatar(a, grande) {
+    return el("span", { clase: "avatar" + (grande ? " grande" : ""), "aria-hidden": "true", texto: iniciales(a.nombre) },
+      [a.estado !== "no_llega" ? el("span", { clase: "punto" }) : null]);
+  }
+  function cargarEstetica() {
+    var salas = $("salas");
+    pedir("GET", "/estetica").then(function (d) {
+      var r = d.resumen;
+      limpiar($("resumen-estetica"));
+      [r.armados + " de " + r.total + " en el equipo",
+       r.trabajando ? r.trabajando + " trabajando ahora" : "Nadie trabajando ahora",
+       r.cosas_hoy === 1 ? "1 cosa hecha hoy" : r.cosas_hoy + " cosas hechas hoy"].forEach(function (t) {
+        $("resumen-estetica").appendChild(el("span", { texto: t }));
+      });
+      limpiar(salas);
+      d.salas.forEach(function (s) {
+        var puestos = el("div", { clase: "puestos" });
+        s.agentes.forEach(function (a) {
+          var b = el("button", { clase: "puesto " + a.estado, type: "button",
+            "aria-label": a.nombre + ": " + textoEstado(a) + (a.para_aprobar ? ", te dejó " + a.para_aprobar + " para aprobar" : "") },
+            [avatar(a),
+             a.equipo.length ? el("span", { clase: "mini-equipo", "aria-hidden": "true" },
+               a.equipo.map(function (m) { return el("span", { texto: m.charAt(0), title: m }); })) : null,
+             el("span", { clase: "nom", texto: a.nombre }),
+             el("span", { clase: "est", texto: textoEstado(a) }),
+             a.para_aprobar ? el("span", { clase: "pidiendo", texto: a.para_aprobar + " para vos" }) : null]);
+          b.addEventListener("click", function () { abrirFicha(a); });
+          puestos.appendChild(b);
+        });
+        salas.appendChild(el("section", { clase: "sala", "aria-label": s.nombre }, [
+          el("h2", { texto: s.nombre }), el("p", { clase: "frase-sala", texto: s.frase }), puestos]));
+      });
+    }).catch(function (e) { limpiar(salas).appendChild(vacio(e.message)); });
+  }
+  function abrirFicha(a) {
+    var f = limpiar($("ficha"));
+    var hoyLista = a.hoy.length ? a.hoy.map(function (h) {
+      return el("div", { clase: "hoy-item" }, [el("span", { clase: "h", texto: h.hora }), el("span", { texto: h.texto })]);
+    }) : [el("p", { clase: "nota", texto: a.estado === "no_llega" ? "Todavía no lo armamos. Llega pronto." : "Hoy todavía no hizo nada." })];
+    if (a.tareas_automaticas_hoy) hoyLista.push(el("p", { clase: "nota", texto: "Hoy hizo su tarea automática." }));
+    var cerrar = el("button", { clase: "btn suave", type: "button", texto: "Cerrar" });
+    cerrar.addEventListener("click", cerrarFicha);
+    f.appendChild(el("div", { clase: "cabeza " + a.estado }, [avatar(a, true), el("div", {}, [
+      el("h2", { id: "ficha-nombre", texto: a.nombre }), el("p", { clase: "nota", texto: a.puesto }),
+      el("span", { clase: "estado" + (a.estado === "trabajando" ? " ok" : ""), texto: textoEstado(a) })])]));
+    f.appendChild(el("h3", { texto: "Qué hace" })); f.appendChild(el("p", { texto: a.hace }));
+    f.appendChild(el("h3", { texto: "Lo que nunca hace" })); f.appendChild(el("p", { texto: a.nunca }));
+    f.appendChild(el("h3", { texto: "Hoy" }));
+    hoyLista.forEach(function (x) { f.appendChild(x); });
+    if (a.para_aprobar) f.appendChild(el("button", { clase: "btn", type: "button",
+      texto: "Ver lo que te dejó para aprobar (" + a.para_aprobar + ")", click: function () { cerrarFicha(); ir("aprobar"); } }));
+    else if (a.estado !== "no_llega") f.appendChild(el("button", { clase: "btn", type: "button",
+      texto: "Pedirle algo en el Chat", click: function () { cerrarFicha(); ir("chat"); } }));
+    f.appendChild(cerrar);
+    $("fondo-ficha").hidden = false;
+    cerrar.focus();
+  }
+  function cerrarFicha() { $("fondo-ficha").hidden = true; }
+  $("fondo-ficha").addEventListener("click", function (e) { if (e.target === $("fondo-ficha")) cerrarFicha(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") cerrarFicha(); });
+  // Mientras Antonela mira su estética, se actualiza sola cada 30 segundos.
+  setInterval(function () {
+    if ($("estetica").classList.contains("activa") && $("fondo-ficha").hidden && !document.hidden && token()) cargarEstetica();
+  }, 30000);
 
   // ---------- agenda ----------
   function moverDia(n) { var p = diaAgenda.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2]); d.setDate(d.getDate() + n); diaAgenda = fechaISO(d); }

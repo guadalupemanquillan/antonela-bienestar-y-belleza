@@ -5,13 +5,14 @@ Cómo funciona:
 2. Antonela lo ve en el celular y decide: `aprobar()` (tal cual o corregido) o `descartar()`.
 3. Solo lo "aprobado" va a poder salir. El envío por WhatsApp es de M2: esta cola NO envía nada.
    Si es una novedad para la web (tipo "web"), al aprobarla se publica en la página.
+   Si es contenido para Instagram (tipo "instagram"), aprobarlo NO publica nada: Antonela lo copia y lo sube ella.
 
 Reglas (las hace cumplir la base, storage.py):
 - Solo Antonela decide. Si lo intenta un agente, sale PermisoDenegado.
 - Una decisión no se cambia ni se borra.
 En la actividad se anota el número de la aprobación y el agente, nunca el texto ni la clienta.
 """
-from .storage import ANTONELA, AlmacenError
+from .storage import ANTONELA, TIPOS_APROBACION, AlmacenError
 
 
 class YaDecidida(AlmacenError):
@@ -29,7 +30,7 @@ class ColaAprobaciones:
             raise AlmacenError("El borrador está vacío.")
         if agente == ANTONELA:
             raise AlmacenError("La cola es para los mensajes de los agentes.")
-        if tipo not in ("mensaje", "web"):
+        if tipo not in TIPOS_APROBACION:
             raise AlmacenError("Tipo de aprobación no válido.")
         id_ = self.almacen.insertar_aprobacion(agente, borrador, clienta_id, tipo)
         if tipo == "web":
@@ -40,8 +41,8 @@ class ColaAprobaciones:
     def esperando(self):
         return self.almacen.aprobaciones("esperando")
 
-    def cuantas_esperando(self):
-        return self.almacen.contar_aprobaciones("esperando")
+    def cuantas_esperando(self, tipo=None):
+        return self.almacen.contar_aprobaciones("esperando", tipo)
 
     def aprobar(self, id_, actor, texto_final=None):
         """Antonela aprueba. Si lo corrigió, se guarda su versión; si no, el borrador tal cual."""

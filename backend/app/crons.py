@@ -79,4 +79,7 @@ def tareas_del_sistema(orquestador):
     jefe = orquestador.especialistas.get("jefe_web")
     if jefe:
         tareas["jefe_web_semanal"] = jefe.revisar
+    contenido = orquestador.especialistas.get("contenido")
+    if contenido:
+        tareas["contenido_diario"] = contenido.tarea_diaria
     return tareas

@@ -26,6 +26,7 @@ from .config import ROOT, load_config, modelo_de
 from .credentials import CredencialError, Credenciales
 from .crons import AgendaAutomatica, ahora_argentina, cargar_crons, tareas_del_sistema
 from .disponibilidad import proximos_dias
+from .estetica import cargar_estetica, estetica
 from .llm import LLM
 from .orchestrator import Orquestador
 from .storage import AlmacenError, ClientaRepetida, PermisoDenegado
@@ -84,7 +85,9 @@ def crear_app(cfg, almacen, secreto=None, clave_cifrado=None):
     candado = threading.Lock()
     orq = Orquestador(cfg, LLM(modelo_de(cfg, "orquestador")), almacen)
     cola = ColaAprobaciones(almacen)
-    agenda = AgendaAutomatica(cargar_crons(), almacen, tareas_del_sistema(orq))
+    lista_crons = cargar_crons()
+    agenda = AgendaAutomatica(lista_crons, almacen, tareas_del_sistema(orq))
+    salas = cargar_estetica()
     credenciales = Credenciales(almacen, clave_cifrado)
     intentos = LimiteIntentos()
     portador = HTTPBearer(auto_error=False)
@@ -182,6 +185,14 @@ def crear_app(cfg, almacen, secreto=None, clave_cifrado=None):
             return filas
         return con_base(hacer)
 
+    @app.get("/api/v1/instagram/aprobadas")
+    def instagram_aprobadas(actor=Depends(antonela)):
+        """Lo último que Antonela aprobó para Instagram, para copiarlo y armarlo en Canva (no publica nada)."""
+        def hacer():
+            return [{"id": f["id"], "texto": f["texto_final"] or f["borrador"], "decidido": f["decidido"]}
+                    for f in almacen.ultimas_aprobadas("instagram", 5)]
+        return con_base(hacer)
+
     @app.post("/api/v1/aprobaciones/{id_}/aprobar")
     def aprobar(id_: int, datos: Aprobar, actor=Depends(antonela)):
         con_base(lambda: cola.aprobar(id_, actor, datos.texto_final))
@@ -260,6 +271,11 @@ def crear_app(cfg, almacen, secreto=None, clave_cifrado=None):
         return {"nombre": nombre, "cargada": True}
 
     # --- actividad y tareas automáticas ---
+
+    @app.get("/api/v1/estetica")
+    def ver_estetica(actor=Depends(antonela)):
+        """La estética virtual: cada agente en su sala, su estado y lo que hizo hoy (solo lee)."""
+        return con_base(lambda: estetica(cfg, almacen, lista_crons, datos=salas))
 
     @app.get("/api/v1/actividad")
     def actividad(limite: int = 50, actor=Depends(antonela)):

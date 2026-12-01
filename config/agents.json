@@ -15,7 +15,7 @@
     "recepcionista": { "nombre_visible": "agente Recepcionista de WhatsApp",       "prioridad": 1, "milestone": "M1", "construido": false },
     "agenda":        { "nombre_visible": "agente de Agenda de turnos",             "prioridad": 2, "milestone": "M1", "construido": false },
     "recordatorios": { "nombre_visible": "agente de Recordatorios y confirmaciones", "prioridad": 2, "milestone": "M1", "construido": false },
-    "contenido":     { "nombre_visible": "agente de Contenido para Instagram",     "prioridad": 3, "milestone": "M3", "construido": false },
+    "contenido":     { "nombre_visible": "equipo de Contenido para Instagram",     "prioridad": 3, "milestone": "M3", "construido": true },
     "actualizacion_web": { "nombre_visible": "agente de Actualización de la web",  "prioridad": 4, "milestone": "M4", "construido": true },
     "jefe_web":      { "nombre_visible": "Jefe de web (y SEO)",                    "prioridad": 4, "milestone": "M4", "construido": true },
     "seguimiento":   { "nombre_visible": "agente de Seguimiento post tratamiento", "prioridad": 5, "milestone": "M5", "construido": false },

@@ -66,6 +66,21 @@ class TestApi(unittest.TestCase):
             r = self.c.get("/api/v1/reporte", headers={"Authorization": "Bearer " + t})
             self.assertEqual(r.status_code, 401)
 
+    def test_contenido_de_instagram_desde_el_panel(self):
+        self.assertEqual(self.c.get("/api/v1/instagram/aprobadas").status_code, 401)
+        h = self.entrar()
+        r = self.c.post("/api/v1/chat", json={"texto": "Contenido de hoy para Instagram"}, headers=h)
+        self.assertEqual(r.json()["agente"], "contenido")
+        [a] = [x for x in self.c.get("/api/v1/aprobaciones", headers=h).json() if x["tipo"] == "instagram"]
+        self.assertIn("TEXTO DEL POSTEO", a["borrador"])
+        self.assertEqual(self.c.get("/api/v1/instagram/aprobadas", headers=h).json(), [])
+        corregido = a["borrador"].replace("TEXTO DEL POSTEO", "TEXTO DEL POSTEO\nCorregido por Antonela.", 1)
+        self.assertEqual(self.c.post("/api/v1/aprobaciones/%d/aprobar" % a["id"], json={"texto_final": corregido},
+                                     headers=h).status_code, 200)
+        [lista] = self.c.get("/api/v1/instagram/aprobadas", headers=h).json()
+        self.assertIn("Corregido por Antonela.", lista["texto"])
+        self.assertEqual(self.almacen.novedades(), [])   # aprobar contenido no publica nada en la web
+
     def test_chat_y_reporte(self):
         h = self.entrar()
         r = self.c.post("/api/v1/chat", json={"texto": "¿Qué turnos tengo mañana?"}, headers=h)

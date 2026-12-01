@@ -9,6 +9,6 @@
     { "id": "resenas",              "agente": "resenas",       "tarea": "Preparar pedidos de reseña",                             "hora": "20:30", "dias": [0,1,2,3,4,5],   "destino": "aprobaciones",     "tope_usd_mes": 3, "activo": false },
     { "id": "no_vuelven_semanal",   "agente": "no_vuelven",    "tarea": "Buscar clientas que hace mucho no vienen",              "hora": "09:00", "dias": [0],             "destino": "aprobaciones",     "tope_usd_mes": 3, "activo": false },
     { "id": "jefe_web_semanal",     "agente": "jefe_web",      "tarea": "Revisar la web y decir qué conviene cambiar",           "hora": "09:30", "dias": [0],             "destino": "panel y Telegram", "tope_usd_mes": 5, "activo": false },
-    { "id": "contenido_semanal",    "agente": "contenido",     "tarea": "Proponer las ideas de contenido de la semana",          "hora": "11:00", "dias": [0],             "destino": "aprobaciones",     "tope_usd_mes": 10, "activo": false }
+    { "id": "contenido_diario",     "agente": "contenido",     "tarea": "Preparar la publicación del día para Instagram",        "hora": "08:00", "dias": [0,1,2,3,4,5],   "destino": "aprobaciones",     "tope_usd_mes": 10, "activo": false }
   ]
 }

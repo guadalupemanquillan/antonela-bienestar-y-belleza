@@ -11,5 +11,6 @@ Estructura exacta: `backend/supabase/schema.sql` (Supabase) y `backend/app/stora
 | `pautas` | tema (seña, cancelación, cambios, llegadas tarde, otra) y texto | PENDIENTE que Antonela las escriba (pregunta 1) |
 | `horario` | día de la semana (0 = lunes) y horas | L a V 10 a 19, sábado 10 a 16 (se carga cuando ella lo confirme en el panel) |
 | `turnos` | clienta, servicio, fecha y hora, estado (pendiente, confirmado, movido, cancelado, ausente), seña (pendiente, recibida), confirmó la clienta, quién lo creó | Los agentes solo crean `pendiente`. Solo Antonela cambia el estado y marca la seña (bloqueado en código) |
-| `aprobaciones` | agente, clienta, borrador, texto final (si lo corrigió), estado (esperando, aprobado, descartado), cuándo y quién decidió | Cola que ve en el celular. Solo Antonela decide. Una decisión no se cambia |
+| `aprobaciones` | agente, clienta, tipo (mensaje, web, instagram), borrador, texto final (si lo corrigió), estado (esperando, aprobado, descartado), cuándo y quién decidió | Cola que ve en el celular. Solo Antonela decide. Una decisión no se cambia |
+| `piezas_contenido` | fecha, tema, título, pilar, molde, formato (carrusel, reel), origen (banco, ia), aprobación | UJ-7. Lo que propuso el equipo de contenido, para no repetir temas. El estado sale de su aprobación |
 | `actividad` | fecha, quién (agente o antonela), qué hizo, a qué se refiere | Sin nombres, teléfonos ni textos de mensajes |

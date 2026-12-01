@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Panel · Antonela Bienestar y belleza</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600&family=Great+Vibes&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/estilos.css">
+<link rel="stylesheet" href="/static/estilos.css?v=est1">
 <link rel="icon" href="/static/logo-fondo-claro.jpg">
 </head>
 <body>
@@ -74,6 +74,7 @@
           <button class="chip" data-rapido="Pasame el reporte">Reporte</button>
           <button class="chip" data-rapido="¿Qué turnos tengo mañana?">Turnos de mañana</button>
           <button class="chip" data-rapido="¿Quién no confirmó?">Quién no confirmó</button>
+          <button class="chip" data-rapido="Contenido de hoy para Instagram">Contenido de hoy</button>
         </div>
         <div class="chat" id="conversacion">
           <div class="msj orq"><span class="quien">Orquestador</span>Escribime lo que necesites. Por ejemplo: ¿qué turnos tengo mañana?</div>
@@ -89,6 +90,8 @@
         <h1>Aprobar</h1>
         <p class="bajada">Nada sale hacia una clienta sin tu OK.</p>
         <div id="lista-aprobar"></div>
+        <h2 id="titulo-listas" hidden>Listas para publicar en Instagram</h2>
+        <div id="lista-instagram"></div>
       </section>
 
       <!-- AGENDA -->
@@ -124,6 +127,14 @@
         </form>
       </section>
 
+      <!-- MI ESTÉTICA (los agentes trabajando) -->
+      <section class="pantalla" id="estetica" aria-label="Mi estética">
+        <h1>Mi estética</h1>
+        <p class="bajada">Tu equipo trabajando. Tocá a cualquiera para ver qué hace y qué hizo hoy.</p>
+        <div class="resumen-estetica" id="resumen-estetica"></div>
+        <div id="salas"></div>
+      </section>
+
       <!-- MÁS -->
       <section class="pantalla" id="mas" aria-label="Más">
         <h1>Más</h1>
@@ -154,6 +165,7 @@
 
     <nav aria-label="Menú">
       <button class="activo" data-ir="inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+      <button data-ir="estetica"><svg viewBox="0 0 24 24"><path d="M4 21V10l8-6 8 6v11"/><path d="M9 21v-5a3 3 0 0 1 6 0v5"/><path d="M12 8.5c-1 0-1.6.7-1.6 1.4 0 1 1.6 1.9 1.6 1.9s1.6-.9 1.6-1.9c0-.7-.6-1.4-1.6-1.4z"/></svg>Estética</button>
       <button data-ir="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>Chat</button>
       <button data-ir="aprobar"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Aprobar<span class="badge" id="badge" hidden>0</span></button>
       <button data-ir="agenda"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Agenda</button>
@@ -161,8 +173,13 @@
     </nav>
   </div>
 
+  <!-- ficha de un agente (se abre al tocarlo en Mi estética) -->
+  <div class="fondo-ficha" id="fondo-ficha" hidden>
+    <div class="ficha" id="ficha" role="dialog" aria-modal="true" aria-labelledby="ficha-nombre"></div>
+  </div>
+
   <div class="aviso" id="aviso" role="status" hidden></div>
 </div>
-<script src="/static/app.js"></script>
+<script src="/static/app.js?v=est1"></script>
 </body>
 </html>

@@ -77,7 +77,7 @@ create table if not exists aprobaciones (
     id bigint generated always as identity primary key,
     agente text not null,
     clienta_id bigint references clientas (id),
-    tipo text not null default 'mensaje' check (tipo in ('mensaje', 'web')),
+    tipo text not null default 'mensaje' check (tipo in ('mensaje', 'web', 'instagram')),
     borrador text not null,
     texto_final text,
     estado text not null default 'esperando' check (estado in ('esperando', 'aprobado', 'descartado')),
@@ -116,6 +116,21 @@ create table if not exists borradores_web (
     clase text not null default 'novedad' check (clase in ('novedad', 'promo')),
     vence date
 );
+
+-- Piezas de contenido para Instagram (UJ-7): lo que propuso el equipo de contenido, para no repetir temas.
+create table if not exists piezas_contenido (
+    id bigint generated always as identity primary key,
+    fecha date not null,
+    tema text not null,
+    titulo text not null,
+    pilar text not null default '',
+    molde text not null default '',
+    formato text not null check (formato in ('carrusel', 'reel')),
+    origen text not null check (origen in ('banco', 'ia')),
+    aprobacion_id bigint references aprobaciones (id),
+    creado timestamptz not null default now()
+);
+create index if not exists idx_piezas_fecha on piezas_contenido (fecha);
 
 create table if not exists usuarios (
     usuario text primary key,
@@ -161,6 +176,7 @@ alter table aprobaciones enable row level security;
 alter table bloqueos enable row level security;
 alter table novedades enable row level security;
 alter table borradores_web enable row level security;
+alter table piezas_contenido enable row level security;
 alter table usuarios enable row level security;
 alter table credenciales enable row level security;
 alter table crons_corridas enable row level security;
