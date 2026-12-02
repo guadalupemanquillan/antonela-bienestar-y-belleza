@@ -1,0 +1,59 @@
+{
+  "_comentario": "Tokens de marca para las placas del carrusel (UJ-17, guía de carruseles del Día 13). Un solo archivo: si Antonela quiere otro color o más aire, se cambia acá, no en el código. Colores de design/style_guide.md y fondo como la portada de la web (frontend/web/web.css: degradé radial + 'aurora' + vidrio). Fuentes con licencia libre (OFL) dentro del repo, en backend/app/marca/fuentes/.",
+  "tamano": [1080, 1350],
+  "margen": 0.10,
+  "colores": {
+    "titulo": "#6E2A3A",
+    "acento": "#E07A9B",
+    "texto": "#5F5F5F",
+    "etiqueta": "#B5677F",
+    "cierre_titulo": "#FFFFFF",
+    "cierre_texto": "#FBE4EA",
+    "cierre_acento": "#F4C6D3"
+  },
+  "pares_de_contraste": [
+    ["titulo", "fondo"], ["texto", "fondo"], ["acento", "fondo"],
+    ["cierre_titulo", "fondo_cierre"], ["cierre_texto", "fondo_cierre"], ["cierre_acento", "fondo_cierre"]
+  ],
+  "fondo": {
+    "degrade": [[0.0, "#FFFFFF"], [0.55, "#FBE4EA"], [1.0, "#F7D2DC"]],
+    "radio": [1.2, 0.8],
+    "aurora": ["#F6C9D6", "#FBE0C9", "#EBC6E0"],
+    "aurora_lugar": [[-0.10, -0.05], [0.46, 0.20], [0.20, 0.70]],
+    "aurora_tamano": 0.55,
+    "aurora_opacidad": 0.85
+  },
+  "fondo_cierre": {
+    "degrade": [[0.0, "#8A3A4E"], [0.55, "#6E2A3A"], [1.0, "#5A2030"]],
+    "radio": [1.2, 0.8],
+    "aurora": ["#C77B92", "#B88A86", "#A97A9C"],
+    "aurora_lugar": [[-0.10, -0.05], [0.46, 0.20], [0.20, 0.70]],
+    "aurora_tamano": 0.55,
+    "aurora_opacidad": 0.35
+  },
+  "vidrio": {
+    "relleno": [56, 52],
+    "radio": 40,
+    "relleno_color": [255, 255, 255, 148],
+    "cierre": [255, 255, 255, 26],
+    "borde": [224, 122, 155, 77]
+  },
+  "fuentes": {
+    "titulo": { "archivo": "CormorantGaramond-wght.ttf", "peso": 700 },
+    "texto": { "archivo": "Montserrat-wght.ttf", "peso": 400 },
+    "etiqueta": { "archivo": "Montserrat-wght.ttf", "peso": 600 },
+    "firma": { "archivo": "GreatVibes-Regular.ttf", "peso": 400 }
+  },
+  "tamanos": {
+    "titulo_portada": [116, 68],
+    "titulo": [100, 62],
+    "texto": [42, 30],
+    "etiqueta": 28,
+    "firma": 64
+  },
+  "logo": "frontend/panel/logo-fondo-claro.jpg",
+  "logo_alto": 130,
+  "fotos": "frontend/web/fotos",
+  "etiqueta_portada": "Bienestar y belleza",
+  "firma_cierre": "Cuidar tu cuerpo también es bienestar"
+}

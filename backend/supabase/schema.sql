@@ -117,7 +117,8 @@ create table if not exists borradores_web (
     vence date
 );
 
--- Piezas de contenido para Instagram (UJ-7): lo que propuso el equipo de contenido, para no repetir temas.
+-- Piezas de contenido para Instagram (UJ-7 y UJ-17): lo que propuso el equipo de contenido, para no repetir temas.
+-- datos: las placas del carrusel y la foto (nunca datos de clientas).
 create table if not exists piezas_contenido (
     id bigint generated always as identity primary key,
     fecha date not null,
@@ -125,12 +126,18 @@ create table if not exists piezas_contenido (
     titulo text not null,
     pilar text not null default '',
     molde text not null default '',
-    formato text not null check (formato in ('carrusel', 'reel')),
+    formato text not null check (formato in ('carrusel', 'reel', 'reel_texto', 'video_hablado')),
     origen text not null check (origen in ('banco', 'ia')),
     aprobacion_id bigint references aprobaciones (id),
-    creado timestamptz not null default now()
+    creado timestamptz not null default now(),
+    datos jsonb not null default '{}'::jsonb
 );
 create index if not exists idx_piezas_fecha on piezas_contenido (fecha);
+-- Si la tabla ya existía de antes (UJ-7): sumar los formatos nuevos y la columna datos sin perder nada.
+alter table piezas_contenido add column if not exists datos jsonb not null default '{}'::jsonb;
+alter table piezas_contenido drop constraint if exists piezas_contenido_formato_check;
+alter table piezas_contenido add constraint piezas_contenido_formato_check
+    check (formato in ('carrusel', 'reel', 'reel_texto', 'video_hablado'));
 
 create table if not exists usuarios (
     usuario text primary key,

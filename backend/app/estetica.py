@@ -56,7 +56,7 @@ def _posteo(texto):
     if i < 0:
         return texto.strip()
     r = texto[i + len("TEXTO DEL POSTEO"):]
-    for fin in ("PLACAS PARA CANVA", "GUION PARA GRABAR"):
+    for fin in ("PLACAS PARA CANVA", "TEXTO DE LAS PLACAS", "PANTALLAS DEL REEL", "GUION PARA GRABAR"):
         j = r.find(fin)
         if j >= 0:
             r = r[:j]

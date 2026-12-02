@@ -79,81 +79,119 @@ class TestBanco(Base):
 
 
 class TestContenidoDelDia(Base):
-    def test_se_pide_por_chat_y_queda_en_aprobar(self):
+    def test_contenido_de_hoy_deja_3_publicaciones_distintas(self):
         orq = Orquestador(self.cfg, LLM({"provider": "mock"}), self.almacen)
         agente, resp = orq.atender("Contenido de hoy para Instagram", MARTES)
         self.assertEqual(agente, "contenido")
         self.assertIn("Aprobar", resp)
-        [a] = self.instagram()
-        self.assertEqual(a["agente"], "contenido")
-        self.assertIsNone(a["clienta_id"])
-        for parte in ("TEXTO DEL POSTEO", "GUION PARA GRABAR", "CÓMO GRABARLO", "Pellegrini 593"):
-            self.assertIn(parte, a["borrador"])
-        self.assertLess(len(a["borrador"]), 4000)   # entra en lo que deja corregir el panel
-        [p] = self.almacen.piezas()
-        self.assertEqual((p["formato"], p["origen"], p["aprobacion_id"]), ("reel", "banco", a["id"]))
+        piezas = self.almacen.piezas()
+        self.assertEqual(sorted(p["formato"] for p in piezas), ["carrusel", "reel_texto", "video_hablado"])
+        self.assertEqual(len({p["tema"] for p in piezas}), 3)              # temas distintos
+        aprob = self.instagram()
+        self.assertEqual(len(aprob), 3)                                     # cada una por separado
+        self.assertEqual({p["aprobacion_id"] for p in piezas}, {a["id"] for a in aprob})
+        for a in aprob:
+            self.assertEqual(a["agente"], "contenido")
+            self.assertIsNone(a["clienta_id"])
+            self.assertIn("TEXTO DEL POSTEO", a["borrador"])
+            self.assertIn("Pellegrini 593", a["borrador"])
+            self.assertLess(len(a["borrador"]), 4000)   # entra en lo que deja corregir el panel
+        por_formato = {p["formato"]: self.almacen.aprobacion(p["aprobacion_id"])["borrador"] for p in piezas}
+        self.assertIn("TEXTO DE LAS PLACAS", por_formato["carrusel"])
+        self.assertIn("Descargar las placas", por_formato["carrusel"])
+        self.assertIn("PANTALLAS DEL REEL", por_formato["reel_texto"])
+        self.assertIn("CÓMO ARMARLO", por_formato["reel_texto"])
+        self.assertIn("GUION PARA GRABAR", por_formato["video_hablado"])
+        self.assertIn("CÓMO GRABARLO", por_formato["video_hablado"])
 
-    def test_carrusel_trae_placas_cierre_y_guia_de_canva(self):
-        self.equipo().preparar("un carrusel para instagram", MARTES)
-        b = self.instagram()[0]["borrador"]
-        self.assertIn("PLACAS PARA CANVA", b)
-        self.assertIn("Coordiná tu evaluación", b)
-        self.assertIn("#FBE4EA", b)
+    def test_el_carrusel_guarda_sus_placas_y_la_foto(self):
+        self.equipo().preparar("", MARTES)
+        [p] = [p for p in self.almacen.piezas() if p["formato"] == "carrusel"]
+        datos = self.almacen.pieza_de_aprobacion(p["aprobacion_id"])["datos"]
+        self.assertEqual(datos["placas"][0]["tipo"], "portada")
+        self.assertEqual(datos["placas"][-1]["tipo"], "cierre")
+        self.assertIn("Coordiná tu evaluación", datos["placas"][-1]["titulo"])
+        self.assertEqual(datos["foto"], "gift-card")                # diciembre: la gift card, con su foto
+        self.assertEqual(datos["placas"][0]["foto"], "gift-card")
+        [v] = [p for p in self.almacen.piezas() if p["formato"] == "video_hablado"]
+        dv = self.almacen.pieza_de_aprobacion(v["aprobacion_id"])["datos"]
+        self.assertIn(dv["foto"], ("gabinete-masajes", "gabinete-aparatologia", "sala-de-espera"))
+        self.assertNotIn("placas", dv)
 
     def test_no_repite_el_mismo_dia_salvo_que_pida_otra(self):
         equipo = self.equipo()
         equipo.preparar("", MARTES)
-        self.assertIn("ya está en Aprobar", equipo.preparar("contenido de hoy", MARTES))
-        self.assertEqual(len(self.instagram()), 1)
-        self.assertIn("Listo", equipo.preparar("otra idea para Instagram", MARTES))
+        self.assertIn("ya están hechas", equipo.preparar("contenido de hoy", MARTES))
+        self.assertEqual(len(self.instagram()), 3)
+        self.assertIn("otra publicación", equipo.preparar("otra idea para Instagram", MARTES))
         temas = [p["tema"] for p in self.almacen.piezas()]
-        self.assertEqual(len(temas), 2)
-        self.assertNotEqual(temas[0], temas[1])
+        self.assertEqual(len(temas), 4)
+        self.assertEqual(len(set(temas)), 4)
+
+    def test_si_descarto_una_el_paquete_la_completa(self):
+        equipo = self.equipo()
+        equipo.preparar("", MARTES)
+        [r] = [p for p in self.almacen.piezas() if p["formato"] == "reel_texto"]
+        self.cola.descartar(r["aprobacion_id"], ANTONELA)
+        self.assertIn("reel de texto", equipo.preparar("contenido de hoy", MARTES))
+        hoy = [p for p in self.almacen.piezas() if p["estado"] != "descartado"]
+        self.assertEqual(sorted(p["formato"] for p in hoy), ["carrusel", "reel_texto", "video_hablado"])
+        self.assertEqual(len({p["tema"] for p in hoy}), 3)
 
     def test_aprobar_no_publica_nada(self):
         self.equipo().preparar("", MARTES)
-        a = self.instagram()[0]
-        self.cola.aprobar(a["id"], ANTONELA)
+        for a in self.instagram():
+            self.cola.aprobar(a["id"], ANTONELA)
         self.assertEqual(self.almacen.novedades(), [])
-        self.assertEqual(self.almacen.piezas()[0]["estado"], "aprobado")
-        self.assertEqual(len(self.almacen.ultimas_aprobadas("instagram")), 1)
-        self.assertIn("ya aprobaste", self.equipo().preparar("contenido de hoy", MARTES))
+        self.assertEqual({p["estado"] for p in self.almacen.piezas()}, {"aprobado"})
+        self.assertEqual(len(self.almacen.ultimas_aprobadas("instagram")), 3)
+        self.assertIn("ya están hechas", self.equipo().preparar("contenido de hoy", MARTES))
 
-    def test_rota_temas_formato_del_dia_y_temporada(self):
+    def test_rota_temas_sin_repetir_y_temporada(self):
         equipo = self.equipo()
-        temas = []
-        for i in range(6):
-            dia = MARTES + timedelta(days=i)
-            if dia.weekday() == 6:
-                continue
-            equipo.preparar("", dia)
-            p = self.almacen.piezas(limite=1)[0]
-            temas.append(p["tema"])
-            esperado = {1: "reel", 3: "reel"}.get(dia.weekday(), "carrusel")
-            self.assertEqual(p["formato"], esperado, dia)
-            self.cola.aprobar(p["aprobacion_id"], ANTONELA)
-        self.assertEqual(len(set(temas)), len(temas))
-        self.assertIn("gift-card-fiestas", temas)   # diciembre: la gift card sale en la primera semana
+        dias = []
+        for i in range(2):
+            equipo.preparar("", MARTES + timedelta(days=i))
+            dias.append([p for p in self.almacen.piezas(limite=3)])
+            for p in dias[-1]:
+                self.cola.aprobar(p["aprobacion_id"], ANTONELA)
+        temas = [p["tema"] for d in dias for p in d]
+        self.assertEqual(len(set(temas)), 6)            # dos días: 6 temas distintos
+        self.assertIn("gift-card-fiestas", temas)       # diciembre: la gift card sale primero
 
     def test_la_gift_card_no_sale_fuera_de_temporada(self):
         equipo = self.equipo()
-        for i in range(10):
-            dia = datetime(2026, 3, 2, 9, 0) + timedelta(days=i)
-            equipo.preparar("", dia)
-            p = self.almacen.piezas(limite=1)[0]
-            self.cola.aprobar(p["aprobacion_id"], ANTONELA)
+        for i in range(6):
+            equipo.preparar("", datetime(2026, 3, 2, 9, 0) + timedelta(days=i))
+            for a in self.instagram():
+                self.cola.aprobar(a["id"], ANTONELA)
         self.assertNotIn("gift-card-fiestas", [p["tema"] for p in self.almacen.piezas()])
 
     def test_pedido_puntual(self):
-        self.equipo().preparar("haceme un reel sobre drenaje", MARTES)
-        self.assertEqual(self.almacen.piezas()[0]["tema"], "drenaje-linfatico-que-es")
+        self.equipo().preparar("haceme un video sobre drenaje", MARTES)
+        [p] = self.almacen.piezas()
+        self.assertEqual((p["tema"], p["formato"]), ("drenaje-linfatico-que-es", "video_hablado"))
+        self.equipo().preparar("un reel de texto", MARTES)
+        self.assertEqual(self.almacen.piezas(limite=1)[0]["formato"], "reel_texto")
+        self.equipo().preparar("algo de maderoterapia", MARTES)
+        p = self.almacen.piezas(limite=1)[0]
+        self.assertEqual((p["tema"], p["formato"]), ("maderoterapia-que-es", "carrusel"))
 
     def test_frena_si_hay_muchas_esperando(self):
         equipo = self.equipo()
+        self.assertEqual(equipo.tope, 9)
         for _ in range(equipo.tope):
             equipo.preparar("otra", MARTES)
         self.assertEqual(len(self.instagram()), equipo.tope)
         self.assertIn("esperando en Aprobar", equipo.preparar("otra", MARTES))
+        self.assertIn("esperando en Aprobar", equipo.preparar("", MARTES + timedelta(days=1)))
+        self.assertEqual(len(self.instagram()), equipo.tope)
+
+    def test_el_paquete_no_pasa_el_tope(self):
+        equipo = self.equipo()
+        for _ in range(equipo.tope - 1):
+            equipo.preparar("otra", MARTES)
+        equipo.preparar("", MARTES + timedelta(days=1))
         self.assertEqual(len(self.instagram()), equipo.tope)
 
 
@@ -234,7 +272,7 @@ class TestTareaDiaria(Base):
         estado, resumen = agenda.correr("contenido_diario", MARTES, a_mano=True)
         self.assertEqual(estado, "ok")
         self.assertIn("Aprobar", resumen)
-        self.assertEqual(len(self.instagram()), 1)
+        self.assertEqual(len(self.instagram()), 3)
 
 
 class TestBaseVieja(unittest.TestCase):
@@ -263,6 +301,33 @@ class TestBaseVieja(unittest.TestCase):
                 self.assertEqual(almacen.aprobacion(id_)["tipo"], "instagram")
                 self.assertEqual(almacen.contar_aprobaciones("esperando", "instagram"), 1)
                 self.assertEqual(almacen.db.execute("PRAGMA foreign_key_check").fetchall(), [])
+            finally:
+                almacen.cerrar()
+
+
+    def test_una_base_de_antes_acepta_los_formatos_nuevos_sin_perder_nada(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ruta = Path(tmp) / "vieja.db"
+            db = sqlite3.connect(str(ruta))
+            db.executescript("""
+                CREATE TABLE piezas_contenido (id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL,
+                    tema TEXT NOT NULL, titulo TEXT NOT NULL, pilar TEXT NOT NULL DEFAULT '', molde TEXT NOT NULL DEFAULT '',
+                    formato TEXT NOT NULL CHECK (formato IN ('carrusel', 'reel')),
+                    origen TEXT NOT NULL CHECK (origen IN ('banco', 'ia')),
+                    aprobacion_id INTEGER, creado TEXT NOT NULL);
+                INSERT INTO piezas_contenido (fecha, tema, titulo, formato, origen, creado)
+                    VALUES ('2026-11-30', 'drenaje-linfatico-que-es', 'Drenaje', 'reel', 'banco', '2026-11-30');
+            """)
+            db.commit()
+            db.close()
+            almacen = AlmacenLocal(ruta)
+            try:
+                [vieja] = almacen.piezas()
+                self.assertEqual((vieja["tema"], vieja["formato"], vieja["datos"]), ("drenaje-linfatico-que-es", "reel", "{}"))
+                id_ = ColaAprobaciones(almacen).pedir("contenido", "una pieza", tipo="instagram")
+                almacen.guardar_pieza("2026-12-01", "x", "X", "", "", "video_hablado", "banco", id_, {"foto": "recepcion"})
+                self.assertEqual(almacen.pieza_de_aprobacion(id_)["datos"], {"foto": "recepcion"})
+                self.assertEqual(len(almacen.piezas()), 2)
             finally:
                 almacen.cerrar()
 

@@ -125,6 +125,81 @@
   }
   $("form-chat").addEventListener("submit", function (e) { e.preventDefault(); charlar($("texto-chat").value); $("texto-chat").value = ""; });
   document.querySelectorAll("[data-rapido]").forEach(function (b) { b.addEventListener("click", function () { charlar(b.dataset.rapido); }); });
+  // ---------- micrófono (voz a texto) ----------
+  // El audio va a nuestro servidor (la llave nunca llega al celu), se pasa a texto y se descarta.
+  // El texto queda en la cajita: Antonela lo revisa y lo manda ella con ➤.
+  var voz = { conectada: false, max: 60, grabadora: null, partes: [], corte: null, reloj: null, inicio: 0 };
+  var puedeGrabar = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  function estadoMic(t) { var p = $("estado-mic"); p.textContent = t || ""; p.hidden = !t; }
+  function botonMic(modo) {
+    var b = $("microfono");
+    b.classList.toggle("grabando", modo === "grabando");
+    b.classList.toggle("pensando", modo === "pensando");
+    b.setAttribute("aria-pressed", modo === "grabando" ? "true" : "false");
+    b.setAttribute("aria-label", modo === "grabando" ? "Terminar de grabar" : "Hablar: tocá para grabar");
+    b.disabled = modo === "pensando";
+  }
+  function revisarVoz() {
+    $("microfono").hidden = !puedeGrabar;
+    if (!puedeGrabar) return;
+    pedir("GET", "/voz").then(function (d) { voz.conectada = !!d.conectada; voz.max = d.max_segundos || 60; }).catch(function () {});
+  }
+  function tipoAudio() {
+    var tipos = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+    for (var i = 0; i < tipos.length; i++) if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(tipos[i])) return tipos[i];
+    return "";
+  }
+  function empezarGrabar() {
+    if (!voz.conectada) { estadoMic("Falta conectar la voz: cargá la llave en Más → Claves. Mientras tanto usá el micrófono del teclado."); return; }
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (flujo) {
+      var tipo = tipoAudio(), g;
+      try { g = tipo ? new MediaRecorder(flujo, { mimeType: tipo }) : new MediaRecorder(flujo); } catch (e) { g = new MediaRecorder(flujo); }
+      voz.grabadora = g; voz.partes = [];
+      g.ondataavailable = function (e) { if (e.data && e.data.size) voz.partes.push(e.data); };
+      g.onstop = function () {
+        flujo.getTracks().forEach(function (t) { t.stop(); });
+        clearTimeout(voz.corte); clearInterval(voz.reloj);
+        var audio = new Blob(voz.partes, { type: g.mimeType || tipo || "audio/webm" });
+        voz.partes = []; voz.grabadora = null;
+        mandarAudio(audio);
+      };
+      g.start();
+      voz.inicio = Date.now(); botonMic("grabando");
+      estadoMic("Te escucho… Tocá el micrófono de nuevo para terminar.");
+      voz.corte = setTimeout(terminarGrabar, voz.max * 1000);
+      voz.reloj = setInterval(function () {
+        estadoMic("Te escucho… " + Math.round((Date.now() - voz.inicio) / 1000) + " s. Tocá el micrófono para terminar.");
+      }, 1000);
+    }).catch(function () {
+      estadoMic("No tengo permiso para usar el micrófono. Permitilo en el candadito de arriba y probá de nuevo.");
+    });
+  }
+  function terminarGrabar() { if (voz.grabadora && voz.grabadora.state !== "inactive") voz.grabadora.stop(); }
+  function mandarAudio(audio) {
+    botonMic("pensando"); estadoMic("Pasando tu audio a texto…");
+    var op = { method: "POST", headers: { "Content-Type": (audio.type || "audio/webm").split(";")[0] }, body: audio };
+    if (token()) op.headers.Authorization = "Bearer " + token();
+    fetch(API + "/voz/texto", op).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.status === 401) { salir(); throw new Error("Tu sesión venció. Entrá de nuevo."); }
+        if (r.status === 409) voz.conectada = false;
+        if (!r.ok) throw new Error(d.message || "No pude pasar el audio a texto. Probá de nuevo o escribilo.");
+        return d.texto;
+      });
+    }, function () { throw new Error("No hay conexión con el sistema. Probá de nuevo en un rato."); })
+      .then(function (texto) {
+        var caja = $("texto-chat"), antes = caja.value.trim();
+        caja.value = ((antes ? antes + " " : "") + texto).slice(0, 1000);
+        estadoMic("Revisalo y tocá ➤ para mandarlo.");
+      })
+      .catch(function (e) { estadoMic(e.message); })
+      .then(function () { botonMic(""); });
+  }
+  $("microfono").addEventListener("click", function () {
+    if (voz.grabadora) terminarGrabar(); else if (!$("microfono").disabled) empezarGrabar();
+  });
+  $("form-chat").addEventListener("submit", function () { estadoMic(""); });
+  CARGAR.chat = revisarVoz;
 
   // ---------- aprobar ----------
   // Contenido para Instagram: el texto del posteo va entre "TEXTO DEL POSTEO" y las placas o el guion.
@@ -132,8 +207,56 @@
     var i = t.indexOf("TEXTO DEL POSTEO");
     if (i < 0) return t.trim();
     var r = t.slice(i + "TEXTO DEL POSTEO".length);
-    ["PLACAS PARA CANVA", "GUION PARA GRABAR"].forEach(function (h) { var j = r.indexOf(h); if (j >= 0) r = r.slice(0, j); });
+    ["PLACAS PARA CANVA", "TEXTO DE LAS PLACAS", "PANTALLAS DEL REEL", "GUION PARA GRABAR"].forEach(function (h) { var j = r.indexOf(h); if (j >= 0) r = r.slice(0, j); });
     return r.trim();
+  }
+  // Placas del carrusel (imágenes terminadas) y foto sugerida: se piden con el login y se ven o descargan en el celu.
+  function imagenConLogin(ruta) {
+    return fetch(API + ruta, { headers: { Authorization: "Bearer " + token() } }).then(function (r) {
+      if (!r.ok) throw new Error("No se pudo traer la imagen.");
+      return r.blob();
+    });
+  }
+  function bajar(blob, nombre) {
+    var url = URL.createObjectURL(blob), a = el("a", { href: url, download: nombre });
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  }
+  function verPieza(id, caja) {
+    pedir("GET", "/contenido/" + id).then(function (p) {
+      if (p.placas && p.placas.length) {
+        var blobs = [], tira = el("div", { clase: "placas", role: "list", "aria-label": "Placas del carrusel" });
+        p.placas.forEach(function (x) {
+          var img = el("img", { alt: "Placa " + x.n + ": " + x.titulo, width: "216", height: "270" });
+          imagenConLogin("/contenido/" + id + "/placas/" + x.n).then(function (b) {
+            blobs[x.n - 1] = b; img.src = URL.createObjectURL(b);
+          }).catch(function () { img.alt = "No se pudo mostrar la placa " + x.n; });
+          tira.appendChild(el("figure", { role: "listitem" }, [img,
+            el("button", { clase: "btn suave chico", type: "button", texto: "Descargar " + x.n, click: function () {
+              if (blobs[x.n - 1]) bajar(blobs[x.n - 1], "placa-" + x.n + ".png"); else aviso("Esperá que termine de cargar.");
+            } })]));
+        });
+        var listas = function () { return blobs.length === p.placas.length && blobs.every(Boolean); };
+        var botones = [el("button", { clase: "btn", type: "button", texto: "Descargar las " + p.placas.length + " placas", click: function () {
+          if (!listas()) { aviso("Esperá que terminen de cargar las placas."); return; }
+          blobs.forEach(function (b, i) { setTimeout(function () { bajar(b, "placa-" + (i + 1) + ".png"); }, i * 500); });
+          aviso("Descargando las placas. Quedan en tu celu, en Descargas.");
+        } })];
+        if (navigator.canShare && window.File) botones.push(el("button", { clase: "btn suave", type: "button", texto: "Compartir (Instagram)", click: function () {
+          if (!listas()) { aviso("Esperá que terminen de cargar las placas."); return; }
+          var archivos = blobs.map(function (b, i) { return new File([b], "placa-" + (i + 1) + ".png", { type: "image/png" }); });
+          if (!navigator.canShare({ files: archivos })) { aviso("Tu celu no deja compartir imágenes desde acá: usá Descargar."); return; }
+          navigator.share({ files: archivos }).catch(function () {});
+        } }));
+        caja.appendChild(el("p", { clase: "nota", texto: "Las placas ya están armadas. Deslizá para verlas." }));
+        caja.appendChild(tira);
+        caja.appendChild(el("div", { clase: "botones", style: "grid-template-columns:1fr" }, botones));
+      } else if (p.foto) {
+        caja.appendChild(el("p", { clase: "nota", texto: p.formato === "video_hablado" ? "La foto para intercalar en el video:" : "La foto que podés usar:" }));
+        caja.appendChild(el("img", { clase: "foto-pieza", src: p.foto, alt: "Foto sugerida para esta publicación" }));
+        caja.appendChild(el("a", { clase: "btn suave", href: p.foto, download: "foto-" + id + ".jpg", texto: "Descargar la foto" }));
+      }
+    }).catch(function () { /* publicaciones viejas: solo texto */ });
   }
   function copiarALaVieja(t) {
     var area = el("textarea", { style: "position:fixed;top:0;opacity:0", readonly: "" }); area.value = t;
@@ -161,10 +284,12 @@
         var cuerpo = el("p", { texto: a.borrador, style: "white-space:pre-line" });
         var corregir = el("button", { clase: "btn suave", texto: "Corregir" });
         corregir.addEventListener("click", function () { texto.hidden = false; cuerpo.hidden = true; corregir.hidden = true; texto.focus(); });
+        var vista = insta ? el("div", { clase: "vista-pieza" }) : null;
+        if (insta) verPieza(a.id, vista);
         lista.appendChild(el("div", { clase: "tarjeta" }, [
           el("div", { clase: "etq", texto: (a.tipo === "web" ? "Para la web · " : insta ? "Para Instagram · " : a.clienta ? "Para " + a.clienta.nombre + " · " : "") + a.nombre_agente }),
           insta ? el("p", { clase: "nota", texto: "Aprobar no publica nada: copia el texto del posteo para que lo pegues en Instagram." }) : null,
-          cuerpo, texto,
+          vista, cuerpo, texto,
           insta ? el("button", { clase: "btn suave", texto: "Copiar texto del posteo", click: function () {
             copiar(textoPosteo(actual())).then(function () { aviso("Copiado. Pegalo en Instagram."); },
               function () { aviso("No se pudo copiar. Tocá Corregir y copialo a mano."); });
@@ -202,10 +327,12 @@
         var cuerpo = el("p", { texto: f.texto, style: "white-space:pre-line", hidden: "" });
         var ver = el("button", { clase: "btn suave", texto: "Ver placas y guía" });
         ver.addEventListener("click", function () { cuerpo.hidden = !cuerpo.hidden; ver.textContent = cuerpo.hidden ? "Ver placas y guía" : "Ocultar"; });
+        var vista = el("div", { clase: "vista-pieza" });
+        verPieza(f.id, vista);
         lista.appendChild(el("div", { clase: "tarjeta" }, [
           el("div", { clase: "etq", texto: "Aprobada · Para Instagram" }),
           el("p", { texto: f.texto.split("\n").slice(0, 2).join(" · ") }),
-          cuerpo,
+          vista, cuerpo,
           el("div", { clase: "botones", style: "grid-template-columns:1fr 1fr" }, [
             el("button", { clase: "btn", texto: "Copiar texto", click: function () {
               copiar(textoPosteo(f.texto)).then(function () { aviso("Copiado. Pegalo en Instagram."); },
@@ -650,7 +777,8 @@
   var NOMBRES_CLAVES = {
     MP_ACCESS_TOKEN_PRUEBA: "Mercado Pago · Access Token de PRUEBA",
     MP_ACCESS_TOKEN: "Mercado Pago · Access Token REAL",
-    MP_WEBHOOK_SECRET: "Mercado Pago · clave secreta de los avisos (opcional)"
+    MP_WEBHOOK_SECRET: "Mercado Pago · clave secreta de los avisos (opcional)",
+    VOZ_API_KEY: "Voz · llave de ElevenLabs (micrófono del chat)"
   };
   var ESTADOS_GIFT = { pendiente: ["Sin pagar", "pend"], pagada: ["Pagada", "ok"], canjeada: ["Canjeada", ""], vencida: ["Vencida", "mal"] };
   var filtroGift = "pagada";

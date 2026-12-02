@@ -1,0 +1,17 @@
+{
+  "_nota": "Voz del chat del panel (Regla 9): el proveedor se cambia acá, no en el código. La llave es nivel 3: Antonela la carga en el panel (Más → Claves) con el nombre de 'llave'. El audio no se guarda.",
+  "proveedor": "elevenlabs",
+  "llave": "VOZ_API_KEY",
+  "idioma": "es",
+  "max_segundos": 60,
+  "max_bytes": 2000000,
+  "min_bytes": 1000,
+  "por_hora": 60,
+  "proveedores": {
+    "elevenlabs": {
+      "url": "https://api.elevenlabs.io/v1/speech-to-text",
+      "modelo": "scribe_v3",
+      "segundos_espera": 30
+    }
+  }
+}

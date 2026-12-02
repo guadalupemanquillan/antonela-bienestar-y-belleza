@@ -67,12 +67,11 @@ class TestFotoEnElContenido(unittest.TestCase):
     def test_la_gift_card_sugiere_su_foto(self):
         b = self.borrador("un carrusel de la gift card")
         self.assertIn("la foto de la gift card con el moño", b)
-        self.assertIn("Conocé el local", b)   # la guía dice dónde encontrar la foto
-        self.assertNotIn("Si tenés una foto tuya", b)
+        self.assertIn("En la portada va tu foto", b)   # la foto ya va en la portada de las placas
 
     def test_sin_foto_queda_la_guia_general(self):
         b = self.borrador("un carrusel sobre zonas")
-        self.assertIn("Si tenés una foto tuya", b)
+        self.assertNotIn("En la portada va tu foto", b)
         self.assertNotIn("{foto}", b)
 
     def test_maderoterapia_con_su_foto(self):

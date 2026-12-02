@@ -71,7 +71,9 @@ class TestApi(unittest.TestCase):
         h = self.entrar()
         r = self.c.post("/api/v1/chat", json={"texto": "Contenido de hoy para Instagram"}, headers=h)
         self.assertEqual(r.json()["agente"], "contenido")
-        [a] = [x for x in self.c.get("/api/v1/aprobaciones", headers=h).json() if x["tipo"] == "instagram"]
+        piezas = [x for x in self.c.get("/api/v1/aprobaciones", headers=h).json() if x["tipo"] == "instagram"]
+        self.assertEqual(len(piezas), 3)   # el paquete del día: carrusel, reel de texto y video hablado
+        a = piezas[0]
         self.assertIn("TEXTO DEL POSTEO", a["borrador"])
         self.assertEqual(self.c.get("/api/v1/instagram/aprobadas", headers=h).json(), [])
         corregido = a["borrador"].replace("TEXTO DEL POSTEO", "TEXTO DEL POSTEO\nCorregido por Antonela.", 1)

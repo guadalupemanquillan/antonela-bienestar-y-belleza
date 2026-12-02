@@ -19,6 +19,7 @@ from fastapi import Depends, FastAPI, Request
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.staticfiles import StaticFiles
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
 
 from .approvals import ColaAprobaciones, YaDecidida
@@ -31,7 +32,9 @@ from .estetica import cargar_estetica, estetica
 from .giftcards import CLAVE_FIRMA, GiftError, MercadoPago, MercadoPagoError, Regalos, firma_valida
 from .llm import LLM
 from .orchestrator import Orquestador
+from .placas import Placas, PlacasError
 from .storage import AlmacenError, ClientaRepetida, PermisoDenegado
+from .voz import AudioNoValido, MuchosAudios, SinLlave, Voz, VozError, cargar_voz
 
 PANEL = ROOT / "frontend" / "panel"
 WEB = ROOT / "frontend" / "web"
@@ -102,7 +105,7 @@ class AjustesRegalo(BaseModel):
     modo: str = Field(default="prueba", pattern=r"^(prueba|real)$")
 
 
-def crear_app(cfg, almacen, secreto=None, clave_cifrado=None, fabrica_mp=MercadoPago):
+def crear_app(cfg, almacen, secreto=None, clave_cifrado=None, fabrica_mp=MercadoPago, cfg_voz=None, proveedores_voz=None):
     secreto = secreto or secreto_jwt()
     candado = threading.Lock()
     orq = Orquestador(cfg, LLM(modelo_de(cfg, "orquestador")), almacen)
@@ -112,8 +115,10 @@ def crear_app(cfg, almacen, secreto=None, clave_cifrado=None, fabrica_mp=Mercado
     salas = cargar_estetica()
     credenciales = Credenciales(almacen, clave_cifrado)
     regalos = Regalos(almacen, credenciales, fabrica_mp)
+    voz = Voz(cfg_voz or cargar_voz(), lambda nombre: con_base(lambda: credenciales.leer(nombre)), proveedores_voz)
     intentos = LimiteIntentos()
     portador = HTTPBearer(auto_error=False)
+    placas, dibujando, dibujadas = Placas(), threading.Lock(), {}   # placas del carrusel (UJ-17)
 
     app = FastAPI(title="Panel de Antonela", docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -137,7 +142,7 @@ def crear_app(cfg, almacen, secreto=None, clave_cifrado=None, fabrica_mp=Mercado
         r.headers["X-Frame-Options"] = "DENY"
         r.headers["Referrer-Policy"] = "no-referrer"
         r.headers["Content-Security-Policy"] = (
-            "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+            "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
             "font-src https://fonts.gstatic.com; script-src 'self'; frame-ancestors 'none'")
         if request.url.path.startswith("/api/"):
             r.headers["Cache-Control"] = "no-store"
@@ -190,6 +195,43 @@ def crear_app(cfg, almacen, secreto=None, clave_cifrado=None, fabrica_mp=Mercado
         nombre = cfg["agents"].get(agente, {}).get("nombre_visible") if agente else None
         return {"agente": agente, "nombre_agente": nombre, "respuesta": respuesta}
 
+    # --- voz a texto (micrófono del chat). El audio no se guarda: se pasa a texto y se descarta ---
+
+    @app.get("/api/v1/voz")
+    def estado_voz(actor=Depends(antonela)):
+        return voz.estado()
+
+    @app.post("/api/v1/voz/texto")
+    async def voz_a_texto(request: Request, actor=Depends(antonela)):
+        tope = voz.cfg.get("max_bytes", 2000000)
+        largo = request.headers.get("content-length", "")
+        if largo.isdigit() and int(largo) > tope:
+            raise Fallo(413, "audio_largo", "El audio es muy largo. Probá con un mensaje de menos de un minuto.")
+        partes, total = [], 0
+        async for trozo in request.stream():
+            total += len(trozo)
+            if total > tope:
+                raise Fallo(413, "audio_largo", "El audio es muy largo. Probá con un mensaje de menos de un minuto.")
+            partes.append(trozo)
+        audio = b"".join(partes)
+        del partes
+        try:
+            texto = await run_in_threadpool(voz.a_texto, audio, request.headers.get("content-type", ""))
+        except AudioNoValido as e:
+            raise Fallo(400, "audio_no_valido", str(e))
+        except SinLlave:
+            raise Fallo(409, "voz_sin_conectar", "Falta conectar la voz: cargá la llave en Más → Claves. "
+                                                 "Mientras tanto podés usar el micrófono del teclado.")
+        except MuchosAudios:
+            raise Fallo(429, "muchos_audios", "Mandaste muchos audios seguidos. Esperá un rato o escribilo.")
+        except VozError:
+            raise Fallo(502, "voz", "No pude pasar el audio a texto. Probá de nuevo o escribilo.")
+        finally:
+            del audio
+        if not texto:
+            raise Fallo(422, "sin_texto", "No te escuché bien. Probá de nuevo, más cerca del celu.")
+        return {"texto": texto}
+
     @app.get("/api/v1/reporte")
     def reporte(actor=Depends(antonela)):
         def hacer():
@@ -215,8 +257,44 @@ def crear_app(cfg, almacen, secreto=None, clave_cifrado=None, fabrica_mp=Mercado
         """Lo último que Antonela aprobó para Instagram, para copiarlo y armarlo en Canva (no publica nada)."""
         def hacer():
             return [{"id": f["id"], "texto": f["texto_final"] or f["borrador"], "decidido": f["decidido"]}
-                    for f in almacen.ultimas_aprobadas("instagram", 5)]
+                    for f in almacen.ultimas_aprobadas("instagram", 9)]
         return con_base(hacer)
+
+    # --- placas del carrusel como imágenes (UJ-17): solo con login, sin datos de clientas ---
+
+    def pieza_con_placas(id_):
+        p = con_base(lambda: almacen.pieza_de_aprobacion(id_))
+        if not p:
+            raise Fallo(404, "no_existe", "No encontré esa publicación.")
+        return p
+
+    @app.get("/api/v1/contenido/{id_}")
+    def ver_contenido(id_: int, actor=Depends(antonela)):
+        """Qué tiene para mostrar una publicación de Instagram: las placas (carrusel) y la foto sugerida."""
+        p = pieza_con_placas(id_)
+        foto = p["datos"].get("foto")
+        return {"formato": p["formato"], "titulo": p["titulo"],
+                "placas": [{"n": i, "titulo": x["titulo"]} for i, x in enumerate(p["datos"].get("placas") or [], 1)],
+                "foto": "/web/fotos/%s.jpg" % foto if foto and placas.ruta_foto(foto) else None}
+
+    @app.get("/api/v1/contenido/{id_}/placas/{n}")
+    def ver_placa(id_: int, n: int, actor=Depends(antonela)):
+        spec = pieza_con_placas(id_)["datos"].get("placas") or []
+        if not 1 <= n <= len(spec):
+            raise Fallo(404, "no_existe", "Esa placa no existe.")
+        clave = (id_, n, json.dumps(spec, sort_keys=True))
+        with dibujando:
+            png = dibujadas.get(clave)
+            if png is None:
+                try:
+                    png = placas.dibujar(spec, n)
+                except PlacasError as e:
+                    raise Fallo(500, "placas", str(e))
+                if len(dibujadas) >= 40:
+                    dibujadas.pop(next(iter(dibujadas)))
+                dibujadas[clave] = png
+        return Response(png, media_type="image/png", headers={
+            "Content-Disposition": 'inline; filename="placa-%d.png"' % n, "Cache-Control": "private, no-store"})
 
     @app.post("/api/v1/aprobaciones/{id_}/aprobar")
     def aprobar(id_: int, datos: Aprobar, actor=Depends(antonela)):

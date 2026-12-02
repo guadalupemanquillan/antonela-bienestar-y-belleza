@@ -51,7 +51,7 @@ class TestEstetica(unittest.TestCase):
         self.orq.atender("Contenido de hoy para Instagram")
         d, a = self.agentes()
         self.assertEqual(a["contenido"]["estado"], "trabajando")
-        self.assertEqual(a["contenido"]["para_aprobar"], 1)
+        self.assertEqual(a["contenido"]["para_aprobar"], 3)   # el paquete del día
         self.assertIn("Te dejó algo para aprobar", [h["texto"] for h in a["contenido"]["hoy"]])
         self.assertIn("Recibió tu pedido y se lo pasó a Equipo de contenido",
                       [h["texto"] for h in a["orquestador"]["hoy"]])
@@ -59,7 +59,7 @@ class TestEstetica(unittest.TestCase):
         # una hora después ya no está "trabajando", pero sí "hizo cosas hoy"
         _, a = self.agentes(datetime.now() + timedelta(hours=1))
         self.assertEqual(a["contenido"]["estado"], "trabajo_hoy")
-        self.assertEqual(a["contenido"]["cosas_hoy"], 1)
+        self.assertGreaterEqual(a["contenido"]["cosas_hoy"], 1)
 
     def test_equipo_en_vivo_feed_traspaso_y_lo_que_espera(self):
         self.orq.atender("Contenido de hoy para Instagram")
@@ -69,14 +69,17 @@ class TestEstetica(unittest.TestCase):
         self.assertEqual(traspasos[0]["agente"], "orquestador")
         self.assertEqual(traspasos[0]["pasa_a"], {"id": "contenido", "nombre": "Equipo de contenido"})
         self.assertEqual(d["feed"][0]["agente"], "contenido")     # lo más nuevo arriba
-        [esp] = a["contenido"]["esperando"]
+        esperando = a["contenido"]["esperando"]
+        self.assertEqual(len(esperando), 3)
+        esp = esperando[0]
         self.assertEqual(esp["tipo"], "instagram")
         self.assertNotIn("TEXTO DEL POSTEO", esp["resumen"])      # resumen corto: el tema
         self.assertLessEqual(len(esp["resumen"]), 160)
         self.assertIn("Pellegrini 593", esp["posteo"])            # lo que se copia al aprobar
-        self.assertNotIn("PLACAS PARA CANVA", esp["posteo"])
-        self.assertNotIn("GUION PARA GRABAR", esp["posteo"])
-        self.assertEqual(d["resumen"]["esperan_ok"], 1)
+        for e in esperando:
+            for titulo in ("TEXTO DE LAS PLACAS", "PANTALLAS DEL REEL", "GUION PARA GRABAR"):
+                self.assertNotIn(titulo, e["posteo"])
+        self.assertEqual(d["resumen"]["esperan_ok"], 3)
         self.assertEqual(a["orquestador"]["esperando"], [])
 
     def test_el_feed_no_muestra_a_antonela_ni_al_sistema(self):

@@ -191,3 +191,19 @@ POST /api/v1/giftcards/{id}/canjear  (login; solo si está pagada)
 GET  /whatsapp/webhook   // verificación de Meta
 POST /whatsapp/webhook   // mensajes entrantes; firma validada
 ```
+
+### Voz a texto (UJ-21, DEC-13) — solo con login
+```
+GET  /api/v1/voz          // { conectada, max_segundos, max_bytes }
+POST /api/v1/voz/texto    // cuerpo = el audio crudo (Content-Type audio/webm | audio/mp4 | audio/ogg | ...)
+                          // 200 { texto } · 400 audio no válido · 409 voz_sin_conectar · 413 audio_largo
+                          // 422 sin_texto · 429 muchos_audios · 502 voz (proveedor caído, sin detalles)
+```
+- El audio no se guarda ni se registra: se pasa a texto y se descarta. Máximo 2 MB (un minuto); tope de 60 audios por hora.
+
+### Placas del carrusel (UJ-17) — solo con login
+```
+GET  /api/v1/contenido/{aprobacion_id}            // { formato, titulo, placas: [{ n, titulo }], foto: "/web/fotos/x.jpg" | null }
+GET  /api/v1/contenido/{aprobacion_id}/placas/{n}  // image/png 1080x1350 · 404 si no existe
+```
+- Solo publicaciones de Instagram (nunca mensajes a clientas). Se dibujan al pedirlas; no se guardan archivos.

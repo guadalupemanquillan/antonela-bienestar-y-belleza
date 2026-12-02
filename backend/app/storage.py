@@ -44,6 +44,22 @@ _TABLA_APROBACIONES = """CREATE TABLE IF NOT EXISTS {nombre} (
 );
 """
 _COLUMNAS_APROBACIONES = "id, agente, clienta_id, tipo, borrador, texto_final, estado, creado, decidido, decidido_por"
+# Piezas de contenido (UJ-7 y UJ-17). `datos`: las placas del carrusel y la foto (JSON, nunca datos de clientas).
+_TABLA_PIEZAS = """CREATE TABLE IF NOT EXISTS {nombre} (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    fecha TEXT NOT NULL,
+    tema TEXT NOT NULL,
+    titulo TEXT NOT NULL,
+    pilar TEXT NOT NULL DEFAULT '',
+    molde TEXT NOT NULL DEFAULT '',
+    formato TEXT NOT NULL CHECK (formato IN ('carrusel', 'reel', 'reel_texto', 'video_hablado')),
+    origen TEXT NOT NULL CHECK (origen IN ('banco', 'ia')),
+    aprobacion_id INTEGER REFERENCES aprobaciones (id),
+    creado TEXT NOT NULL,
+    datos TEXT NOT NULL DEFAULT '{{}}'
+);
+"""
+_COLUMNAS_PIEZAS_VIEJAS = "id, fecha, tema, titulo, pilar, molde, formato, origen, aprobacion_id, creado"
 
 ESQUEMA = """
 CREATE TABLE IF NOT EXISTS clientas (
@@ -133,18 +149,7 @@ CREATE TABLE IF NOT EXISTS borradores_web (
     clase TEXT NOT NULL DEFAULT 'novedad' CHECK (clase IN ('novedad', 'promo')),
     vence TEXT
 );
-CREATE TABLE IF NOT EXISTS piezas_contenido (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    fecha TEXT NOT NULL,
-    tema TEXT NOT NULL,
-    titulo TEXT NOT NULL,
-    pilar TEXT NOT NULL DEFAULT '',
-    molde TEXT NOT NULL DEFAULT '',
-    formato TEXT NOT NULL CHECK (formato IN ('carrusel', 'reel')),
-    origen TEXT NOT NULL CHECK (origen IN ('banco', 'ia')),
-    aprobacion_id INTEGER REFERENCES aprobaciones (id),
-    creado TEXT NOT NULL
-);
+""" + _TABLA_PIEZAS.format(nombre="piezas_contenido") + """
 CREATE INDEX IF NOT EXISTS idx_piezas_fecha ON piezas_contenido (fecha);
 CREATE TABLE IF NOT EXISTS usuarios (
     usuario TEXT PRIMARY KEY,
@@ -264,6 +269,7 @@ class AlmacenLocal:
             self.db.execute("ALTER TABLE aprobaciones ADD COLUMN tipo TEXT NOT NULL DEFAULT 'mensaje'"
                             " CHECK (tipo IN ('mensaje', 'web'))")
         self._sumar_tipo_instagram()
+        self._ampliar_piezas_contenido()
         columnas = [f[1] for f in self.db.execute("PRAGMA table_info(novedades)").fetchall()]
         if "clase" not in columnas:
             self.db.execute("ALTER TABLE novedades ADD COLUMN clase TEXT NOT NULL DEFAULT 'novedad'"
@@ -286,6 +292,23 @@ class AlmacenLocal:
                 + "INSERT INTO aprobaciones_nueva (%s) SELECT %s FROM aprobaciones;" % (_COLUMNAS_APROBACIONES, _COLUMNAS_APROBACIONES)
                 + "DROP TABLE aprobaciones; ALTER TABLE aprobaciones_nueva RENAME TO aprobaciones;"
                 + "CREATE INDEX IF NOT EXISTS idx_aprobaciones_estado ON aprobaciones (estado); COMMIT;")
+        finally:
+            self.db.execute("PRAGMA foreign_keys = ON")
+
+    def _ampliar_piezas_contenido(self):
+        """Bases creadas antes de UJ-17: la tabla de piezas solo aceptaba carrusel y reel, y no tenía `datos`.
+        Igual que con la cola: se copia la tabla tal cual a una nueva (no se pierde nada)."""
+        sql = self.db.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'piezas_contenido'").fetchone()[0]
+        if "'video_hablado'" in sql:
+            return
+        self.db.commit()
+        self.db.execute("PRAGMA foreign_keys = OFF")
+        try:
+            self.db.executescript(
+                "BEGIN;" + _TABLA_PIEZAS.format(nombre="piezas_nueva")
+                + "INSERT INTO piezas_nueva (%s) SELECT %s FROM piezas_contenido;" % (_COLUMNAS_PIEZAS_VIEJAS, _COLUMNAS_PIEZAS_VIEJAS)
+                + "DROP TABLE piezas_contenido; ALTER TABLE piezas_nueva RENAME TO piezas_contenido;"
+                + "CREATE INDEX IF NOT EXISTS idx_piezas_fecha ON piezas_contenido (fecha); COMMIT;")
         finally:
             self.db.execute("PRAGMA foreign_keys = ON")
 
@@ -572,13 +595,26 @@ class AlmacenLocal:
 
     # --- piezas de contenido para Instagram (UJ-7): lo que propuso el equipo, para no repetir ---
 
-    def guardar_pieza(self, fecha, tema, titulo, pilar, molde, formato, origen, aprobacion_id):
+    def guardar_pieza(self, fecha, tema, titulo, pilar, molde, formato, origen, aprobacion_id, datos=None):
         cur = self.db.execute(
-            "INSERT INTO piezas_contenido (fecha, tema, titulo, pilar, molde, formato, origen, aprobacion_id, creado)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (fecha, tema, titulo, pilar, molde, formato, origen, aprobacion_id, _ahora()))
+            "INSERT INTO piezas_contenido (fecha, tema, titulo, pilar, molde, formato, origen, aprobacion_id, creado, datos)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (fecha, tema, titulo, pilar, molde, formato, origen, aprobacion_id, _ahora(),
+             json.dumps(datos or {}, ensure_ascii=False)))
         self.db.commit()
         return cur.lastrowid
+
+    def pieza_de_aprobacion(self, aprobacion_id):
+        """La pieza que está detrás de una aprobación de Instagram, con sus `datos` (placas y foto) ya leídos."""
+        f = self._uno("SELECT p.*, a.estado AS estado FROM piezas_contenido p"
+                      " JOIN aprobaciones a ON a.id = p.aprobacion_id"
+                      " WHERE p.aprobacion_id = ? AND a.tipo = 'instagram' ORDER BY p.id DESC LIMIT 1", (int(aprobacion_id),))
+        if f:
+            try:
+                f["datos"] = json.loads(f["datos"] or "{}")
+            except ValueError:
+                f["datos"] = {}
+        return f
 
     def piezas(self, limite=60, fecha=None):
         """Las últimas piezas (la más nueva primero), con el estado de su aprobación."""

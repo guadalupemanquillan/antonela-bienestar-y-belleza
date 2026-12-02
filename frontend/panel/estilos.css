@@ -252,3 +252,22 @@ body.oscuro .ficha { background: #1d1418; }
 .interruptor input:checked { background: var(--ok); }
 .interruptor input:checked::after { transform: translateX(20px); }
 .gift-cod { font: 600 16px Montserrat, system-ui, sans-serif; letter-spacing: .08em; color: var(--bordo); user-select: all; }
+
+/* Micrófono del chat (voz a texto). El audio no se guarda. */
+.caja input { min-width: 0; }
+.caja .mic { background: var(--vidrio); color: var(--bordo); border: 1px solid var(--borde); display: grid; place-items: center; }
+.caja .mic[hidden] { display: none; }
+.caja .mic.grabando { background: var(--mal); color: #fff; border-color: var(--mal); animation: latido 1.2s ease-in-out infinite; }
+.caja .mic.pensando { opacity: .6; cursor: wait; }
+.estado-mic { margin: 8px 6px 0; }
+@keyframes latido { 0%, 100% { box-shadow: 0 0 0 0 rgba(192,80,77,.45); } 50% { box-shadow: 0 0 0 10px rgba(192,80,77,0); } }
+@media (prefers-reduced-motion: reduce) { .caja .mic.grabando { animation: none; } }
+
+/* Placas del carrusel y foto sugerida en Aprobar (UJ-17) */
+.vista-pieza { margin: 8px 0 12px; }
+.placas { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 10px; -webkit-overflow-scrolling: touch; }
+.placas figure { flex: 0 0 72%; max-width: 260px; margin: 0; scroll-snap-align: start; display: grid; gap: 6px; }
+.placas img { width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 12px; border: 1px solid var(--borde); background: #FBE4EA; display: block; }
+.btn.chico { padding: 8px 10px; font-size: 14px; min-height: 40px; }
+.foto-pieza { width: 100%; max-width: 360px; border-radius: 12px; border: 1px solid var(--borde); display: block; margin-bottom: 8px; }
+.vista-pieza a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
