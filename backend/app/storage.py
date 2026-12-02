@@ -9,10 +9,12 @@ Reglas que están acá, en el código, y no en las ganas de un agente:
 - Solo Antonela cambia el estado de un turno, marca la seña, decide una aprobación
   y carga precios. Si lo intenta otro, sale PermisoDenegado.
 - Los agentes solo pueden crear turnos "pendiente" con seña "pendiente".
-- No hay ninguna función para enviar mensajes ni para cobrar.
+- No hay ninguna función para enviar mensajes ni para mover o devolver plata. Las gift cards se
+  cobran en Mercado Pago (DEC-12) y solo se marcan pagadas después de preguntarle a MP.
 
 PENDIENTE: los campos de la ficha (pregunta 5) y las duraciones (pregunta 2).
 """
+import json
 import re
 import sqlite3
 from datetime import datetime
@@ -165,6 +167,33 @@ CREATE TABLE IF NOT EXISTS crons_corridas (
     resumen TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS idx_crons_corridas ON crons_corridas (cron_id, turno_del_dia);
+CREATE TABLE IF NOT EXISTS ajustes (
+    clave TEXT PRIMARY KEY,
+    valor TEXT NOT NULL,
+    actualizado TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS gift_cards (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    codigo TEXT NOT NULL UNIQUE,
+    token TEXT NOT NULL UNIQUE,
+    de_nombre TEXT NOT NULL,
+    para_nombre TEXT NOT NULL,
+    mensaje TEXT NOT NULL DEFAULT '',
+    opcion TEXT NOT NULL,
+    monto INTEGER NOT NULL CHECK (monto > 0),
+    contacto TEXT NOT NULL,
+    modo TEXT NOT NULL CHECK (modo IN ('prueba', 'real')),
+    vigencia_meses INTEGER NOT NULL,
+    estado TEXT NOT NULL DEFAULT 'pendiente' CHECK (estado IN ('pendiente', 'pagada', 'canjeada', 'vencida')),
+    mp_preferencia TEXT NOT NULL DEFAULT '',
+    mp_pago_id TEXT UNIQUE,
+    mp_estado TEXT NOT NULL DEFAULT '',
+    creada TEXT NOT NULL,
+    pagada TEXT,
+    vence TEXT,
+    canjeada TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_gift_cards_estado ON gift_cards (estado);
 CREATE TABLE IF NOT EXISTS actividad (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     fecha TEXT NOT NULL,
@@ -602,6 +631,84 @@ class AlmacenLocal:
 
     def corridas(self, limite=30):
         return self._varios("SELECT * FROM crons_corridas ORDER BY id DESC LIMIT ?", (int(limite),))
+
+    # --- ajustes que carga Antonela desde el panel (por ahora: valores de la gift card) ---
+
+    def guardar_ajuste(self, clave, valor, actor):
+        _solo_antonela(actor, "cambiar los ajustes")
+        self.db.execute("INSERT INTO ajustes (clave, valor, actualizado) VALUES (?, ?, ?)"
+                        " ON CONFLICT (clave) DO UPDATE SET valor = excluded.valor, actualizado = excluded.actualizado",
+                        (clave, json.dumps(valor, ensure_ascii=False), _ahora()))
+        self.db.commit()
+
+    def ajuste(self, clave):
+        f = self._uno("SELECT valor FROM ajustes WHERE clave = ?", (clave,))
+        return json.loads(f["valor"]) if f else None
+
+    # --- gift cards (DEC-12): se pagan en Mercado Pago; acá no hay nada para devolver ni mover plata ---
+
+    def insertar_gift_card(self, d):
+        cur = self.db.execute(
+            "INSERT INTO gift_cards (codigo, token, de_nombre, para_nombre, mensaje, opcion, monto, contacto, modo,"
+            " vigencia_meses, creada) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (d["codigo"], d["token"], d["de_nombre"], d["para_nombre"], d["mensaje"], d["opcion"], int(d["monto"]),
+             d["contacto"], d["modo"], int(d["vigencia_meses"]), _ahora()))
+        self.db.commit()
+        return cur.lastrowid
+
+    def guardar_preferencia_gift_card(self, id_, preferencia):
+        self.db.execute("UPDATE gift_cards SET mp_preferencia = ? WHERE id = ?", (preferencia, id_))
+        self.db.commit()
+
+    def _vencer_gift_cards(self):
+        self.db.execute("UPDATE gift_cards SET estado = 'vencida' WHERE estado = 'pagada' AND vence < ?",
+                        (datetime.now().date().isoformat(),))
+        self.db.commit()
+
+    def gift_card(self, id_):
+        self._vencer_gift_cards()
+        return self._uno("SELECT * FROM gift_cards WHERE id = ?", (id_,))
+
+    def gift_card_por_codigo(self, codigo):
+        return self._uno("SELECT * FROM gift_cards WHERE codigo = ?", (codigo,))
+
+    def gift_card_por_token(self, token):
+        self._vencer_gift_cards()
+        return self._uno("SELECT * FROM gift_cards WHERE token = ?", (token,))
+
+    def gift_card_por_pago(self, pago_id):
+        return self._uno("SELECT * FROM gift_cards WHERE mp_pago_id = ?", (pago_id,))
+
+    def gift_cards(self, limite=100):
+        self._vencer_gift_cards()
+        return self._varios("SELECT id, codigo, de_nombre, para_nombre, mensaje, opcion, monto, contacto, modo, estado,"
+                            " mp_estado, creada, pagada, vence, canjeada FROM gift_cards ORDER BY id DESC LIMIT ?",
+                            (int(limite),))
+
+    def anotar_pago_no_aprobado(self, id_, estado_mp):
+        self.db.execute("UPDATE gift_cards SET mp_estado = ? WHERE id = ? AND estado = 'pendiente'", (estado_mp, id_))
+        self.db.commit()
+
+    def marcar_gift_card_pagada(self, id_, pago_id, vence):
+        """Solo la llama la verificación contra Mercado Pago. Una sola vez por gift card y por pago."""
+        cur = self.db.execute("UPDATE gift_cards SET estado = 'pagada', mp_pago_id = ?, mp_estado = 'approved',"
+                              " pagada = ?, vence = ? WHERE id = ? AND estado = 'pendiente'",
+                              (pago_id, _ahora(), vence, id_))
+        self.db.commit()
+        return cur.rowcount == 1
+
+    def canjear_gift_card(self, id_, actor):
+        _solo_antonela(actor, "marcar una gift card como canjeada")
+        self._vencer_gift_cards()
+        gc = self._uno("SELECT estado FROM gift_cards WHERE id = ?", (id_,))
+        if not gc:
+            raise AlmacenError("No existe esa gift card.")
+        if gc["estado"] != "pagada":
+            raise AlmacenError({"pendiente": "Esa gift card todavía no está pagada.",
+                                "canjeada": "Esa gift card ya estaba canjeada.",
+                                "vencida": "Esa gift card está vencida."}[gc["estado"]])
+        self.db.execute("UPDATE gift_cards SET estado = 'canjeada', canjeada = ? WHERE id = ?", (_ahora(), id_))
+        self.db.commit()
 
     # --- actividad (nunca con datos de clientas) ---
 

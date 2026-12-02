@@ -363,3 +363,43 @@ h3 { font-size: 24px; }
 .lista-legal { padding-left: 20px; }
 .lista-legal li { margin-bottom: 8px; }
 
+
+/* ---------- comprar una gift card ---------- */
+[hidden] { display: none !important; }
+.regalo-accion { text-align: center; margin-top: 22px; }
+.form-regalo { display: flex; flex-direction: column; gap: 14px; }
+.form-regalo label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; color: var(--bordo); }
+.form-regalo input:not([type=radio]), .form-regalo textarea { font: 16px var(--sans); color: var(--texto); padding: 12px 14px; min-height: 48px;
+  border-radius: 14px; border: 1px solid var(--borde); background: #fff; width: 100%; }
+.form-regalo textarea { resize: vertical; min-height: 64px; }
+.form-regalo input:focus, .form-regalo textarea:focus { outline: 2px solid var(--rosa); outline-offset: 1px; }
+.form-regalo [aria-invalid="true"] { border-color: #b3261e; background: #fff6f6; }
+.form-regalo fieldset { border: 0; padding: 0; margin: 0; }
+.form-regalo legend { font-size: 14px; font-weight: 500; color: var(--bordo); margin-bottom: 6px; }
+.opcional, .ayuda { font-weight: 400; font-size: 12px; color: var(--gris); }
+.opciones-regalo { display: flex; flex-direction: column; gap: 8px; }
+.form-regalo .opcion-regalo { flex-direction: row; align-items: center; gap: 10px; padding: 12px 14px; min-height: 52px; border-radius: 14px;
+  border: 1px solid var(--borde); background: #fff; cursor: pointer; color: var(--texto); font-weight: 400; }
+.opcion-regalo:has(input:checked) { border-color: var(--rosa-hondo); background: var(--rosa-suave); box-shadow: 0 0 0 1px var(--rosa-hondo) inset; }
+.opcion-regalo input { accent-color: var(--rosa-hondo); width: 20px; height: 20px; flex: none; }
+.opcion-nombre { flex: 1; }
+.opcion-monto { font-weight: 600; color: var(--bordo); white-space: nowrap; }
+.form-error { color: #b3261e; font-size: 14px !important; margin: 0; min-height: 1.2em; }
+.form-regalo .boton { margin-top: 4px; }
+.boton:disabled { opacity: .7; cursor: wait; }
+.regalo-listo { max-width: 520px; margin: 30px auto 0; text-align: center; }
+.regalo-listo h3 { margin-bottom: 14px; }
+.regalo-listo .boton { margin-top: 10px; }
+.gift-hecha { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 26px 50px 22px 22px;
+  border-radius: 22px; overflow: hidden; text-align: center; border: 1px solid var(--borde);
+  background: linear-gradient(135deg, var(--nacar), var(--rosa-suave) 55%, var(--rosa-medio)); box-shadow: 0 24px 60px rgba(110,42,58,.18);
+  animation: aparecer .8s var(--suave) both; }
+.gift-hecha::after { content: ""; position: absolute; right: 16px; top: 0; bottom: 0; width: 22px; background: linear-gradient(90deg, #F0B5C6, #F8D3DE, #EAA6BA); }
+.gift-hecha .gift-titulo { font-size: clamp(36px, 10vw, 52px); }
+.gift-hecha .gift-para { color: var(--bordo); }
+.gift-regalo { font-size: 15px; font-weight: 600; color: var(--bordo); }
+.gift-mensaje { font-family: var(--serif); font-style: italic; font-size: 19px; color: var(--gris); }
+.gift-de { font-size: 14px; color: var(--bordo); }
+.gift-codigo { margin-top: 10px; padding: 10px 18px; border-radius: 12px; background: #fff; border: 1.5px dashed var(--rosa-hondo);
+  font: 600 clamp(17px, 5.2vw, 22px)/1.2 var(--sans); letter-spacing: .08em; white-space: nowrap; color: var(--bordo); user-select: all; }
+.gift-vence { font-size: 13px; color: var(--gris); margin-top: 6px; }

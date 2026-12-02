@@ -111,6 +111,165 @@
 
   // ---------- datos en vivo ----------
   function plata(n) { return "$" + Number(n).toLocaleString("es-AR"); }
+  function limpiar(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+
+  // ---------- comprar una gift card (se paga en Mercado Pago; acá nunca se cargan datos de tarjeta) ----------
+  var regalo = { opciones: [], direccion: "" };
+  var vRegalo = $("v-regalo"), formRegalo = $("form-regalo"), errorRegalo = $("regalo-error");
+
+  fetch("/api/v1/publico/regalo").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+    if (!d.venta || !d.opciones.length) return;          // sin claves o sin valores: queda "Escribinos para comprarla"
+    regalo.opciones = d.opciones;
+    var caja = limpiar($("opciones-regalo"));
+    d.opciones.forEach(function (o, i) {
+      var input = el("input", { type: "radio", name: "opcion", value: String(o.id) });
+      if (i === 0) input.checked = true;
+      caja.appendChild(el("label", { clase: "opcion-regalo" }, [input,
+        el("span", { clase: "opcion-nombre", texto: o.nombre }), el("span", { clase: "opcion-monto", texto: plata(o.monto) })]));
+    });
+    $("regalo-condiciones").textContent = "Vale por " + d.vigencia_meses + (d.vigencia_meses === 1 ? " mes" : " meses") +
+      " desde el pago. Se usa en el local, con turno. Pagás en la página de Mercado Pago." +
+      (d.modo === "prueba" ? " MODO PRUEBA: no se cobra de verdad." : "");
+    $("regalar").hidden = false;
+    $("regalo-escribinos").hidden = true;
+  }).catch(function () { /* queda "Escribinos para comprarla" */ });
+
+  $("regalar").addEventListener("click", function () {
+    errorRegalo.textContent = "";
+    if (vRegalo.showModal) vRegalo.showModal(); else vRegalo.setAttribute("open", "");
+  });
+
+  function validarRegalo(f) {
+    if (!f.de.value.trim()) return [f.de, "Poné tu nombre."];
+    if (!f.para.value.trim()) return [f.para, "Poné para quién es."];
+    if (!formRegalo.querySelector("input[name=opcion]:checked")) return [null, "Elegí qué querés regalar."];
+    var c = f.contacto.value.trim(), digitos = c.replace(/\D/g, "");
+    var esMail = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(c);
+    var esTel = /^[\d\s()+\-]{8,25}$/.test(c) && digitos.length >= 8 && digitos.length <= 15;
+    if (!esMail && !esTel) return [f.contacto, "Poné un mail o un WhatsApp válido."];
+    return null;
+  }
+
+  formRegalo.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var f = formRegalo.elements, mal = validarRegalo(f), boton = $("regalo-pagar");
+    formRegalo.querySelectorAll("[aria-invalid]").forEach(function (n) { n.removeAttribute("aria-invalid"); });
+    if (mal) {
+      errorRegalo.textContent = mal[1];
+      if (mal[0]) { mal[0].setAttribute("aria-invalid", "true"); mal[0].focus(); }
+      return;
+    }
+    errorRegalo.textContent = "";
+    boton.disabled = true; boton.textContent = "Te llevamos a Mercado Pago…";
+    fetch("/api/v1/publico/regalo", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ de: f.de.value.trim(), para: f.para.value.trim(), mensaje: f.mensaje.value.trim(),
+        contacto: f.contacto.value.trim(), opcion_id: +formRegalo.querySelector("input[name=opcion]:checked").value })
+    }).then(function (r) {
+      return r.json().then(function (d) { if (!r.ok) throw new Error(d.message || "No se pudo."); return d; });
+    }).then(function (d) {
+      if (/^https:\/\//.test(d.url_pago)) window.location.href = d.url_pago;
+      else throw new Error("No se pudo abrir Mercado Pago.");
+    }).catch(function (e) {
+      errorRegalo.textContent = e && e.message && e.message.length < 200 ? e.message : "No se pudo. Probá de nuevo en un rato.";
+      boton.disabled = false; boton.textContent = "Pagar con Mercado Pago";
+    });
+  });
+
+  // Al volver de Mercado Pago: "?regalo=<link secreto>&payment_id=..."
+  function fechaLinda(iso) { var p = (iso || "").split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : ""; }
+
+  function dibujarTarjeta(g) {
+    // Imagen para descargar (1200 x 760), con los colores y las letras de la marca.
+    var cv = document.createElement("canvas"), W = 1200, H = 760, x = cv.getContext("2d"), cx = (W - 120) / 2 + 20;
+    cv.width = W; cv.height = H;
+    var fondo = x.createLinearGradient(0, 0, W, H);
+    fondo.addColorStop(0, "#FFF7F9"); fondo.addColorStop(0.55, "#FBE4EA"); fondo.addColorStop(1, "#F4C6D3");
+    x.fillStyle = fondo; x.fillRect(0, 0, W, H);
+    x.fillStyle = "rgba(240,181,198,.9)"; x.fillRect(W - 120, 0, 44, H);           // cinta del moño
+    x.strokeStyle = "rgba(201,92,128,.45)"; x.lineWidth = 3; x.strokeRect(28, 28, W - 56, H - 56);
+    x.textAlign = "center";
+    x.fillStyle = "#C95C80"; x.font = "600 40px 'Cormorant Garamond', Georgia, serif"; x.fillText("Bienestar y Belleza", cx, 110);
+    x.fillStyle = "#9A4E62"; x.font = "600 104px 'Cormorant Garamond', Georgia, serif"; x.fillText("GIFT CARD", cx, 220);
+    x.fillStyle = "#6E2A3A"; x.font = "64px 'Great Vibes', cursive"; x.fillText("para " + g.para, cx, 320);
+    x.font = "500 30px Montserrat, sans-serif"; x.fillText(g.regalo, cx, 385);
+    if (g.mensaje) {
+      x.font = "italic 500 30px 'Cormorant Garamond', Georgia, serif"; x.fillStyle = "#5F5F5F";
+      x.fillText("“" + g.mensaje.slice(0, 70) + (g.mensaje.length > 70 ? "…" : "") + "”", cx, 440);
+    }
+    x.fillStyle = "#6E2A3A"; x.font = "500 26px Montserrat, sans-serif"; x.fillText("de " + g.de, cx, 490);
+    x.fillStyle = "#fff"; x.fillRect(cx - 270, 520, 540, 92);
+    x.strokeStyle = "#C95C80"; x.lineWidth = 2; x.strokeRect(cx - 270, 520, 540, 92);
+    x.fillStyle = "#6E2A3A"; x.font = "600 50px Montserrat, monospace"; x.fillText(g.codigo, cx, 584);
+    x.fillStyle = "#5F5F5F"; x.font = "400 22px Montserrat, sans-serif";
+    x.fillText("Válida hasta el " + fechaLinda(g.vence) + " · Se usa con turno" + (regalo.direccion ? " · " + regalo.direccion : ""), cx, 668);
+    return cv;
+  }
+
+  function mostrarRegalo(g) {
+    var caja = limpiar($("regalo-listo"));
+    caja.hidden = false;
+    if (g.codigo) {
+      var tarjeta = el("div", { clase: "gift-hecha" }, [
+        el("span", { clase: "gift-marca", texto: "Bienestar y Belleza" }),
+        el("span", { clase: "gift-titulo", texto: "GIFT CARD" }),
+        el("span", { clase: "gift-para", texto: "para " + g.para }),
+        el("span", { clase: "gift-regalo", texto: g.regalo }),
+        g.mensaje ? el("span", { clase: "gift-mensaje", texto: "“" + g.mensaje + "”" }) : null,
+        el("span", { clase: "gift-de", texto: "de " + g.de }),
+        el("span", { clase: "gift-codigo", texto: g.codigo }),
+        el("span", { clase: "gift-vence", texto: g.estado === "pagada" ? "Válida hasta el " + fechaLinda(g.vence) :
+          g.estado === "canjeada" ? "Ya fue usada. ¡Gracias!" : "Venció el " + fechaLinda(g.vence) })
+      ]);
+      var bajar = el("button", { type: "button", clase: "boton", texto: "Descargar la gift card" });
+      bajar.addEventListener("click", function () {
+        var listo = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+        listo.then(function () {
+          dibujarTarjeta(g).toBlob(function (b) {
+            var a = el("a", { href: URL.createObjectURL(b), download: "gift-card-" + g.codigo + ".png" });
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+          }, "image/png");
+        });
+      });
+      caja.appendChild(el("h3", { texto: g.estado === "pagada" ? "¡Listo! Tu gift card está pagada" : "Tu gift card" }));
+      caja.appendChild(tarjeta);
+      caja.appendChild(el("p", { clase: "nota", texto: "Guardala o mandásela a " + g.para + ". Para usarla, se pide turno y se muestra el código." +
+        (g.modo === "prueba" ? " (Modo prueba: no se cobró de verdad.)" : "") }));
+      caja.appendChild(bajar);
+    } else {
+      var rechazado = g.ultimo_intento === "rejected" || g.ultimo_intento === "cancelled";
+      caja.appendChild(el("h3", { texto: rechazado ? "El pago no se aprobó" : "Esperando la confirmación del pago" }));
+      caja.appendChild(el("p", { clase: "nota", texto: rechazado ? "No se cobró nada. Podés probar de nuevo con otro medio de pago." :
+        "Mercado Pago todavía no nos confirmó el pago. Esta parte se actualiza sola; si tarda, volvé a entrar más tarde con este mismo link." }));
+      if (rechazado && !$("regalar").hidden) {
+        var otra = el("button", { type: "button", clase: "boton", texto: "Probar de nuevo" });
+        otra.addEventListener("click", function () { $("regalar").click(); });
+        caja.appendChild(otra);
+      }
+    }
+    caja.scrollIntoView({ behavior: quieto ? "auto" : "smooth", block: "center" });
+  }
+
+  (function volverDeMercadoPago() {
+    var q = new URLSearchParams(window.location.search), token = q.get("regalo");
+    if (!token || !/^[A-Za-z0-9_\-]{20,64}$/.test(token)) return;
+    var pago = (q.get("payment_id") || q.get("collection_id") || "").replace(/\D/g, "").slice(0, 20), vueltas = 0;
+    // se saca el número de pago de la dirección: queda solo el link de la gift card
+    try { history.replaceState(null, "", "/?regalo=" + token + "#regalo"); } catch (e) { /* no pasa nada */ }
+    function consultar() {
+      fetch("/api/v1/publico/regalo/" + token + (pago ? "?pago=" + pago : "")).then(function (r) {
+        if (!r.ok) throw 0; return r.json();
+      }).then(function (g) {
+        mostrarRegalo(g);
+        if (g.estado === "pendiente" && g.ultimo_intento !== "rejected" && ++vueltas < 6) setTimeout(consultar, 5000);
+      }).catch(function () {
+        var caja = limpiar($("regalo-listo")); caja.hidden = false;
+        caja.appendChild(el("p", { clase: "nota", texto: "No encontramos esa gift card. Si pagaste, escribinos y lo vemos." }));
+      });
+    }
+    consultar();
+  })();
   function ahoraArgentina() { var d = new Date(); return new Date(d.getTime() + d.getTimezoneOffset() * 60000 - 3 * 3600000); }
   function aMinutos(hhmm) { var p = hhmm.split(":"); return +p[0] * 60 + +p[1]; }
 
@@ -232,6 +391,9 @@
     if (c.habilitacion) { $("pie-habilitacion").textContent = "Habilitación municipal: " + c.habilitacion; $("pie-habilitacion").hidden = false; }
     var contactoChat = wa ? "https://wa.me/" + wa : ig;
     if (contactoChat) $("escribinos").href = contactoChat;
+    var pedirRegalo = wa ? "https://wa.me/" + wa + "?text=" + encodeURIComponent("Hola! Quiero comprar una gift card.") : ig;
+    if (pedirRegalo) $("regalo-escribinos").href = pedirRegalo;
+    regalo.direccion = [c.direccion, c.ciudad].filter(Boolean).join(", ");
     var arrep = wa ? "https://wa.me/" + wa + "?text=" + encodeURIComponent("Hola! Quiero usar el botón de arrepentimiento. Mi nombre es: ... Fecha del pago: ... Qué pagué: ...") : ig;
     if (arrep) $("arrepentirme").href = arrep;
     if (c.email_datos) document.querySelectorAll(".contacto-datos").forEach(function (s) { s.textContent = "escribinos a " + c.email_datos; });

@@ -74,9 +74,12 @@ class TestAlmacen(Base):
         self.assertEqual(self.almacen.actividad(), [])
 
     def test_no_existe_funcion_para_borrar_enviar_ni_cobrar(self):
-        prohibidas = ("borr", "delet", "elimin", "envi", "send", "cobr", "pag")
+        prohibidas = ("borr", "delet", "elimin", "envi", "send", "cobr", "pag", "devol", "reemb", "refund", "transf")
+        # DEC-12: la base solo ANOTA un pago de gift card que Mercado Pago ya confirmó. Son estas 3 y ninguna más;
+        # sigue sin existir nada para cobrar, devolver ni mover plata.
+        anotan_pagos_de_mp = {"anotar_pago_no_aprobado", "gift_card_por_pago", "marcar_gift_card_pagada"}
         for objeto in (self.almacen, self.cola):
-            nombres = [n for n in dir(objeto) if any(p in n.lower() for p in prohibidas)]
+            nombres = [n for n in dir(objeto) if any(p in n.lower() for p in prohibidas) and n not in anotan_pagos_de_mp]
             self.assertEqual(nombres, [], objeto)
 
     def test_clienta_repetida_por_telefono(self):

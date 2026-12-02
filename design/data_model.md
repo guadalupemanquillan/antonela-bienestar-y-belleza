@@ -14,3 +14,5 @@ Estructura exacta: `backend/supabase/schema.sql` (Supabase) y `backend/app/stora
 | `aprobaciones` | agente, clienta, tipo (mensaje, web, instagram), borrador, texto final (si lo corrigió), estado (esperando, aprobado, descartado), cuándo y quién decidió | Cola que ve en el celular. Solo Antonela decide. Una decisión no se cambia |
 | `piezas_contenido` | fecha, tema, título, pilar, molde, formato (carrusel, reel), origen (banco, ia), aprobación | UJ-7. Lo que propuso el equipo de contenido, para no repetir temas. El estado sale de su aprobación |
 | `actividad` | fecha, quién (agente o antonela), qué hizo, a qué se refiere | Sin nombres, teléfonos ni textos de mensajes |
+| `ajustes` | clave y valor (JSON) | Lo que Antonela carga en el panel. Hoy: valores de la gift card, vigencia y modo (prueba/real) |
+| `gift_cards` | código único, link secreto, de, para, mensaje, qué regala, monto, contacto de quien compra, modo, vigencia, estado (pendiente, pagada, canjeada, vencida), datos del pago en MP, fechas | UJ-20, DEC-12. Solo pasa a pagada después de verificar el pago con MP. Solo Antonela la marca canjeada. Vencida = pagada con la fecha pasada |

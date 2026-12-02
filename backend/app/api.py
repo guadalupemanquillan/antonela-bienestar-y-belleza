@@ -2,7 +2,8 @@
 
 Reglas:
 - Todo pide token menos el login. Quien actúa sale del token (siempre "antonela"), nunca del pedido.
-- No hay ningún DELETE ni nada que envíe mensajes o cobre.
+- No hay ningún DELETE ni nada que envíe mensajes. Lo único que cobra es la gift card, y lo cobra
+  Mercado Pago en su página (DEC-12): acá nunca se ven tarjetas ni se devuelve o mueve plata.
 - Los errores no muestran detalles técnicos ni datos.
 - La base se usa de a un pedido por vez (candado), porque SQLite es un solo archivo.
 """
@@ -27,6 +28,7 @@ from .credentials import CredencialError, Credenciales
 from .crons import AgendaAutomatica, ahora_argentina, cargar_crons, tareas_del_sistema
 from .disponibilidad import proximos_dias
 from .estetica import cargar_estetica, estetica
+from .giftcards import CLAVE_FIRMA, GiftError, MercadoPago, MercadoPagoError, Regalos, firma_valida
 from .llm import LLM
 from .orchestrator import Orquestador
 from .storage import AlmacenError, ClientaRepetida, PermisoDenegado
@@ -80,7 +82,27 @@ class Valor(BaseModel):
     valor: str = Field(min_length=1, max_length=4000)
 
 
-def crear_app(cfg, almacen, secreto=None, clave_cifrado=None):
+class CompraRegalo(BaseModel):
+    de: str = Field(min_length=1, max_length=60)
+    para: str = Field(min_length=1, max_length=60)
+    mensaje: str = Field(default="", max_length=200)
+    opcion_id: int = Field(ge=1, le=50)
+    contacto: str = Field(min_length=6, max_length=120)
+
+
+class OpcionRegalo(BaseModel):
+    tipo: str = Field(pattern=r"^(monto|servicio)$")
+    nombre: str = Field(default="", max_length=120)
+    monto: int = Field(ge=1000, le=5000000)
+
+
+class AjustesRegalo(BaseModel):
+    opciones: list[OpcionRegalo] = Field(default_factory=list, max_length=12)
+    vigencia_meses: Optional[int] = Field(default=None, ge=1, le=24)
+    modo: str = Field(default="prueba", pattern=r"^(prueba|real)$")
+
+
+def crear_app(cfg, almacen, secreto=None, clave_cifrado=None, fabrica_mp=MercadoPago):
     secreto = secreto or secreto_jwt()
     candado = threading.Lock()
     orq = Orquestador(cfg, LLM(modelo_de(cfg, "orquestador")), almacen)
@@ -89,6 +111,7 @@ def crear_app(cfg, almacen, secreto=None, clave_cifrado=None):
     agenda = AgendaAutomatica(lista_crons, almacen, tareas_del_sistema(orq))
     salas = cargar_estetica()
     credenciales = Credenciales(almacen, clave_cifrado)
+    regalos = Regalos(almacen, credenciales, fabrica_mp)
     intentos = LimiteIntentos()
     portador = HTTPBearer(auto_error=False)
 
@@ -139,8 +162,10 @@ def crear_app(cfg, almacen, secreto=None, clave_cifrado=None):
                 raise Fallo(403, "sin_permiso", str(e))
             except (YaDecidida, ClientaRepetida) as e:
                 raise Fallo(409, "repetido", str(e))
-            except (AlmacenError, CredencialError) as e:
+            except (AlmacenError, CredencialError, GiftError) as e:
                 raise Fallo(400, "no_valido", str(e))
+            except MercadoPagoError:
+                raise Fallo(502, "mercadopago", "Mercado Pago no respondió. Probá de nuevo en un rato.")
 
     # --- login ---
 
@@ -270,6 +295,25 @@ def crear_app(cfg, almacen, secreto=None, clave_cifrado=None):
         con_base(lambda: credenciales.guardar(nombre, datos.valor, actor))
         return {"nombre": nombre, "cargada": True}
 
+    # --- gift cards (DEC-12): Antonela carga valores, ve las vendidas y marca las canjeadas ---
+
+    @app.get("/api/v1/giftcards")
+    def ver_giftcards(actor=Depends(antonela)):
+        return con_base(lambda: {"estado": regalos.estado(), "tarjetas": almacen.gift_cards(),
+                                 "servicios": [{"nombre": s["nombre"], "precio": s["precio"]} for s in almacen.servicios()]})
+
+    @app.put("/api/v1/giftcards/ajustes")
+    def ajustes_giftcards(datos: AjustesRegalo, actor=Depends(antonela)):
+        return con_base(lambda: regalos.guardar_ajustes(datos.model_dump(), actor))
+
+    @app.post("/api/v1/giftcards/{id_}/canjear")
+    def canjear_giftcard(id_: int, actor=Depends(antonela)):
+        def hacer():
+            almacen.canjear_gift_card(id_, actor)
+            almacen.registrar_actividad(actor, "marcó una gift card como canjeada", "gift card #%d" % id_)
+        con_base(hacer)
+        return {"id": id_, "estado": "canjeada"}
+
     # --- actividad y tareas automáticas ---
 
     @app.get("/api/v1/estetica")
@@ -335,6 +379,65 @@ def crear_app(cfg, almacen, secreto=None, clave_cifrado=None):
         if not clics.bloqueado(ip):
             clics.fallo(ip)
             con_base(lambda: almacen.registrar_actividad("web", "clic en pedir turno", datos.donde))
+        return {"ok": True}
+
+    # --- gift card desde la web (sin login). El monto sale de la lista de Antonela, nunca del navegador ---
+
+    compras = LimiteIntentos(maximo=5, ventana=600)
+    avisos = LimiteIntentos(maximo=120, ventana=60)
+
+    def url_publica(request):
+        """La dirección pública del sitio, para que Mercado Pago sepa adónde volver y avisar."""
+        fija = os.environ.get("SITIO_URL") or os.environ.get("RENDER_EXTERNAL_URL") or contacto_negocio().get("dominio")
+        if fija:
+            return fija.rstrip("/")
+        return str(request.base_url).rstrip("/")
+
+    @app.get("/api/v1/publico/regalo")
+    def regalo_publico():
+        return con_base(regalos.publico)
+
+    @app.post("/api/v1/publico/regalo")
+    def comprar_regalo(datos: CompraRegalo, request: Request):
+        ip = request.client.host if request.client else "?"
+        if compras.bloqueado(ip):
+            raise Fallo(429, "muchos_intentos", "Muchos intentos seguidos. Esperá unos minutos y probá de nuevo.")
+        compras.fallo(ip)
+        limpio = {k: (v.strip() if isinstance(v, str) else v) for k, v in datos.model_dump().items()}
+        if not limpio["de"] or not limpio["para"]:
+            raise Fallo(400, "no_valido", "Completá quién la regala y para quién es.")
+        return con_base(lambda: regalos.crear(limpio, url_publica(request)))
+
+    @app.get("/api/v1/publico/regalo/{token}")
+    def ver_regalo(token: str, pago: str = ""):
+        r = con_base(lambda: regalos.ver(token, pago[:20] or None))
+        if not r:
+            raise Fallo(404, "no_existe", "No encontramos esa gift card.")
+        return r
+
+    @app.api_route("/api/v1/mp/aviso", methods=["GET", "POST"])
+    async def aviso_mp(request: Request):
+        """Aviso de pago de Mercado Pago (webhook). No se cree en el aviso: se le pregunta a MP por el pago."""
+        ip = request.client.host if request.client else "?"
+        if avisos.bloqueado(ip):
+            raise Fallo(429, "muchos_intentos", "Muchos avisos seguidos.")
+        avisos.fallo(ip)
+        q = request.query_params
+        try:
+            cuerpo = await request.json()
+        except ValueError:
+            cuerpo = {}
+        cuerpo = cuerpo if isinstance(cuerpo, dict) else {}
+        tipo = q.get("type") or q.get("topic") or cuerpo.get("type") or cuerpo.get("topic") or ""
+        data = cuerpo.get("data") if isinstance(cuerpo.get("data"), dict) else {}
+        pago_id = str(q.get("data.id") or data.get("id") or q.get("id") or "")[:20]
+        if tipo != "payment" or not pago_id:
+            return {"ok": True}
+        secreto = con_base(lambda: credenciales.leer(CLAVE_FIRMA))
+        if secreto and not firma_valida(secreto, request.headers.get("x-signature"),
+                                        request.headers.get("x-request-id"), pago_id):
+            raise Fallo(401, "firma", "Aviso no válido.")
+        con_base(lambda: regalos.verificar_pago(pago_id))
         return {"ok": True}
 
     @app.get("/robots.txt")

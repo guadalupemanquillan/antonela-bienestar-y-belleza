@@ -156,6 +156,37 @@ create table if not exists crons_corridas (
 );
 create index if not exists idx_crons_corridas on crons_corridas (cron_id, turno_del_dia);
 
+create table if not exists ajustes (
+    clave text primary key,
+    valor jsonb not null,
+    actualizado timestamptz not null default now()
+);
+
+-- Gift cards (DEC-12): se pagan en Mercado Pago Checkout Pro. Solo pasan a 'pagada'
+-- después de preguntarle a MP por el pago. Acá no hay nada para devolver ni mover plata.
+create table if not exists gift_cards (
+    id bigint generated always as identity primary key,
+    codigo text not null unique,
+    token text not null unique,
+    de_nombre text not null,
+    para_nombre text not null,
+    mensaje text not null default '',
+    opcion text not null,
+    monto integer not null check (monto > 0),
+    contacto text not null,
+    modo text not null check (modo in ('prueba', 'real')),
+    vigencia_meses integer not null,
+    estado text not null default 'pendiente' check (estado in ('pendiente', 'pagada', 'canjeada', 'vencida')),
+    mp_preferencia text not null default '',
+    mp_pago_id text unique,
+    mp_estado text not null default '',
+    creada timestamptz not null default now(),
+    pagada timestamptz,
+    vence date,
+    canjeada timestamptz
+);
+create index if not exists idx_gift_cards_estado on gift_cards (estado);
+
 create table if not exists actividad (
     id bigint generated always as identity primary key,
     fecha timestamptz not null default now(),
@@ -180,4 +211,6 @@ alter table piezas_contenido enable row level security;
 alter table usuarios enable row level security;
 alter table credenciales enable row level security;
 alter table crons_corridas enable row level security;
+alter table ajustes enable row level security;
+alter table gift_cards enable row level security;
 alter table actividad enable row level security;

@@ -15,6 +15,7 @@
 - **Hecho 01/12:** "Equipo en vivo" arriba de Mi estética (feed, traspasos, aprobar con el pulgar, simulador). Tratamientos de 1 hora confirmados. 137 pruebas. SIN subir a GitHub todavía.
 - **Hecho 01/12:** 2 fotos más en "Conocé el local" (sala de espera, recepción; número de la puerta y QR tapados). Videos nuevos solo para contenido (sonido o persona). Depilación láser confirmada: en la web (tarjeta + foto) y en el banco de contenido; falta precio y zonas. Último commit subido: a604b0e; lo de la depilación láser todavía SIN subir.
 - **Hecho 01/12:** pie legal (privacidad, turnos con pautas reales, arrepentimiento) + nota + accesos rápidos en la web. Faltan de Antonela: habilitación y mail para datos (`negocio.json` → contacto). Depilación láser + pie legal SIN subir.
+- **Hecho 01/12 (UJ-20, DEC-12):** gift card desde la web con Mercado Pago Checkout Pro, en modo prueba. Formulario en la sección Gift card → paga en MP → vuelve y ve/descarga su gift card con código `BYB-XXXX-XXXX`. Se marca pagada SOLO si la API de MP confirma el pago. Panel → Más → "Gift cards": valores (monto o servicio), vigencia, interruptor prueba/real, lista y "Marcar como canjeada". Claves en Más → Claves: `MP_ACCESS_TOKEN_PRUEBA`, `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET` (opcional). El modo real solo prende con `BASE_FIJA=1` en el servidor (no en Render gratis). `backend/app/giftcards.py`, `tests/test_giftcards.py`. 156 pruebas. SIN subir a GitHub (Guada decide). **Falta:** Guada carga claves de prueba de MP + valores + vigencia en el link de Render y paga con una tarjeta de prueba; de Antonela: precios de la gift card, vigencia, cuenta de MP. Las señas de turnos usan el mismo MP (UJ-4).
 - **Lo que seguía (pedido de Guada: publicar cuanto antes):** IT-10. Ya están `Dockerfile`, `docker-compose.yml` y `deployment/docs/deployment_guide.md`. Faltan de Guada: VPS de Hostinger con EasyPanel, repositorio privado en GitHub (la carpeta todavía NO es repositorio git) y dominio. Antes de publicar: borrar `data/` local (tiene usuario "prueba" y una promo de prueba) y crear el usuario real en el servidor.
 - **Próximo (antes):** IT-12 Telegram (necesita el bot de Guada) y después M1 de a un agente: Datos (UJ-2, importar contactos), Recepcionista (UJ-3), Agenda (UJ-4), Recordatorios (UJ-5). M3 contenido ya está (UJ-7). Después M4 web, M5 fidelización, M6 VPS + prender crons. `/review` al cerrar M0.
 
@@ -29,7 +30,7 @@
 - Todo mobile-first. El número personal de Antonela no va al proyecto.
 
 ## Key Files
-- `backend/app/`: `llm.py`, `config.py`, `storage.py`, `approvals.py`, `skills.py`, `orchestrator.py`, `negocio.py`, `crons.py`, `auth.py`, `credentials.py`, `api.py`, `servidor.py`, `cli.py`.
+- `backend/app/`: `llm.py`, `config.py`, `storage.py`, `approvals.py`, `skills.py`, `orchestrator.py`, `negocio.py`, `crons.py`, `auth.py`, `credentials.py`, `giftcards.py`, `api.py`, `servidor.py`, `cli.py`.
 - `backend/tests/` (3 archivos), `backend/supabase/schema.sql`, `config/agents.json`, `config/negocio.json`, `config/crons.json`, `skills/orquestador/*.md`, `frontend/panel/`, `frontend/vista-previa/index.html`.
 
 ## Key Context for Next Session

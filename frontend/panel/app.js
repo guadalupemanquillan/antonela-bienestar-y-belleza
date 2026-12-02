@@ -622,10 +622,13 @@
       });
     }).catch(function () {});
 
+    cargarGiftCards();
+
     pedir("GET", "/credenciales").then(function (filas) {
       var c = limpiar($("lista-claves"));
       filas.forEach(function (x) {
-        c.appendChild(el("div", { clase: "renglon" }, [el("div", { texto: x.nombre }),
+        c.appendChild(el("div", { clase: "renglon" }, [el("div", {}, [el("div", { texto: NOMBRES_CLAVES[x.nombre] || x.nombre }),
+          NOMBRES_CLAVES[x.nombre] ? el("div", { clase: "nota", texto: x.nombre }) : null]),
           el("button", { clase: "chip", texto: x.cargada ? "Cargada · cambiar" : "Falta · cargar", click: function () {
             var v = prompt("Pegá el valor de " + x.nombre + " (no se va a mostrar después):");
             if (v) pedir("PUT", "/credenciales/" + x.nombre, { valor: v }).then(function () { aviso("Clave guardada."); cargarMas(); }).catch(function (e) { aviso(e.message); });
@@ -641,6 +644,116 @@
           el("div", { clase: "der", texto: x.fecha.slice(5, 16).replace("T", " ") })]));
       });
     }).catch(function () {});
+  }
+
+  // ---------- gift cards (DEC-12): valores, modo prueba/real y las vendidas ----------
+  var NOMBRES_CLAVES = {
+    MP_ACCESS_TOKEN_PRUEBA: "Mercado Pago · Access Token de PRUEBA",
+    MP_ACCESS_TOKEN: "Mercado Pago · Access Token REAL",
+    MP_WEBHOOK_SECRET: "Mercado Pago · clave secreta de los avisos (opcional)"
+  };
+  var ESTADOS_GIFT = { pendiente: ["Sin pagar", "pend"], pagada: ["Pagada", "ok"], canjeada: ["Canjeada", ""], vencida: ["Vencida", "mal"] };
+  var filtroGift = "pagada";
+
+  function cargarGiftCards() {
+    pedir("GET", "/giftcards").then(function (d) {
+      pintarEstadoGift(d.estado);
+      pintarAjustesGift(d.estado, d.servicios);
+      pintarListaGift(d.tarjetas);
+    }).catch(function (e) { aviso(e.message); });
+  }
+
+  function pintarEstadoGift(e) {
+    var c = limpiar($("gift-estado"));
+    c.appendChild(el("div", { clase: "renglon" }, [el("div", { texto: "En la web" }),
+      el("span", { clase: "estado " + (e.lista ? "ok" : "pend"), texto: e.lista ? "Se puede comprar" : "Dice \"Escribinos\"" })]));
+    c.appendChild(el("div", { clase: "renglon" }, [el("div", { texto: "Modo" }),
+      el("span", { clase: "estado " + (e.modo === "real" ? "ok" : "pend"), texto: e.modo === "real" ? "Real: cobra de verdad" : "Prueba: no cobra" })]));
+    if (e.falta.length) c.appendChild(el("p", { clase: "nota", texto: "Para vender online falta: " + e.falta.join(", ") + "." }));
+    if (!e.base_fija) c.appendChild(el("p", { clase: "nota", texto: "Ojo: en el link de prueba la base se borra con cada reinicio. Para cobrar de verdad hace falta la base fija (VPS o Supabase)." }));
+  }
+
+  function pintarAjustesGift(e, servicios) {
+    var c = limpiar($("gift-ajustes")), opciones = e.opciones.map(function (o) { return { tipo: o.tipo, nombre: o.nombre, monto: o.monto }; });
+    var lista = el("div");
+    function dibujar() {
+      limpiar(lista);
+      if (!opciones.length) lista.appendChild(el("p", { clase: "nota", texto: "Todavía no cargaste valores." }));
+      opciones.forEach(function (o, i) {
+        lista.appendChild(el("div", { clase: "renglon" }, [
+          el("div", {}, [el("div", { texto: o.tipo === "monto" ? "Monto" : "Servicio: " + o.nombre }), el("div", { clase: "nota", texto: plata(o.monto) })]),
+          el("button", { clase: "chip", texto: "Sacar", click: function () { opciones.splice(i, 1); dibujar(); } })]));
+      });
+    }
+    dibujar();
+    c.appendChild(el("div", { clase: "etq", texto: "Valores que se pueden regalar" }));
+    c.appendChild(lista);
+
+    var tipo = el("select", { "aria-label": "Qué se regala" }, [el("option", { value: "monto", texto: "Un monto en pesos" })].concat(
+      servicios.map(function (s) { return el("option", { value: "s:" + s.nombre, texto: "Servicio: " + s.nombre }); })));
+    var monto = el("input", { type: "number", inputmode: "numeric", min: "1000", step: "500", placeholder: "Monto en pesos", "aria-label": "Monto en pesos" });
+    tipo.addEventListener("change", function () {
+      var s = servicios.filter(function (x) { return "s:" + x.nombre === tipo.value; })[0];
+      if (s && s.precio) monto.value = s.precio;
+    });
+    c.appendChild(el("div", { clase: "gift-sumar" }, [tipo, monto, el("button", { clase: "btn suave", texto: "Sumar este valor", click: function () {
+      var m = parseInt(monto.value, 10);
+      if (!(m >= 1000 && m <= 5000000)) { aviso("Poné un monto entre $1.000 y $5.000.000."); return; }
+      if (opciones.length >= 12) { aviso("Hasta 12 valores."); return; }
+      opciones.push(tipo.value === "monto" ? { tipo: "monto", nombre: "", monto: m } : { tipo: "servicio", nombre: tipo.value.slice(2), monto: m });
+      monto.value = ""; dibujar();
+    } })]));
+
+    var vig = el("input", { type: "number", inputmode: "numeric", min: "1", max: "24", placeholder: "Meses", "aria-label": "Vigencia en meses" });
+    if (e.vigencia_meses) vig.value = e.vigencia_meses;
+    c.appendChild(el("label", { clase: "etq gift-etq", texto: "Vigencia (meses desde que se paga)" }));
+    c.appendChild(vig);
+
+    var modo = el("input", { type: "checkbox", role: "switch", "aria-label": "Cobrar de verdad" });
+    modo.checked = e.modo === "real";
+    c.appendChild(el("label", { clase: "interruptor" }, [modo, el("span", { texto: "Cobrar de verdad (apagado = modo prueba)" })]));
+
+    c.appendChild(el("button", { clase: "btn", texto: "Guardar gift card", click: function () {
+      var v = vig.value ? parseInt(vig.value, 10) : null;
+      if (v !== null && !(v >= 1 && v <= 24)) { aviso("La vigencia va de 1 a 24 meses."); return; }
+      if (modo.checked && e.modo !== "real" && !confirm("Con el modo real, las clientas pagan de verdad y la plata va a tu Mercado Pago. ¿Seguimos?")) return;
+      pedir("PUT", "/giftcards/ajustes", { opciones: opciones, vigencia_meses: v, modo: modo.checked ? "real" : "prueba" })
+        .then(function () { aviso("Gift card guardada."); cargarGiftCards(); })
+        .catch(function (x) { aviso(x.message); });
+    } }));
+  }
+
+  function dma(iso) { var p = (iso || "").slice(0, 10).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : ""; }
+
+  function pintarListaGift(tarjetas) {
+    var f = limpiar($("gift-filtros"));
+    [["pagada", "Para usar"], ["canjeada", "Canjeadas"], ["pendiente", "Sin pagar"], ["vencida", "Vencidas"], ["todas", "Todas"]].forEach(function (x) {
+      var n = x[0] === "todas" ? tarjetas.length : tarjetas.filter(function (t) { return t.estado === x[0]; }).length;
+      f.appendChild(el("button", { clase: "chip" + (filtroGift === x[0] ? " activo" : ""), texto: x[1] + " (" + n + ")", click: function () {
+        filtroGift = x[0]; pintarListaGift(tarjetas);
+      } }));
+    });
+    var c = limpiar($("lista-gift"));
+    var filas = tarjetas.filter(function (t) { return filtroGift === "todas" || t.estado === filtroGift; });
+    if (!filas.length) { c.appendChild(vacio("No hay gift cards acá.", "Cuando alguien compre una desde la web, aparece en \"Para usar\".")); return; }
+    filas.forEach(function (t) {
+      var e = ESTADOS_GIFT[t.estado] || [t.estado, ""];
+      var datos = [
+        el("div", { clase: "renglon" }, [el("div", { clase: "gift-cod", texto: t.codigo }), el("span", { clase: "estado " + e[1], texto: e[0] })]),
+        el("div", { texto: "Para " + t.para_nombre + " · de " + t.de_nombre }),
+        el("div", { clase: "nota", texto: t.opcion + (/^Gift card de/.test(t.opcion) ? "" : " · " + plata(t.monto)) + (t.modo === "prueba" ? " · PRUEBA" : "") }),
+        el("div", { clase: "nota", texto: "Contacto: " + t.contacto }),
+        t.mensaje ? el("div", { clase: "nota", texto: "Mensaje: " + t.mensaje }) : null,
+        el("div", { clase: "nota", texto: t.estado === "pendiente" ? "Pedida el " + dma(t.creada) + (t.mp_estado ? " · último intento: " + t.mp_estado : "") :
+          t.estado === "canjeada" ? "Canjeada el " + dma(t.canjeada) : "Pagada el " + dma(t.pagada) + " · vence el " + dma(t.vence) })
+      ];
+      if (t.estado === "pagada") datos.push(el("button", { clase: "btn", texto: "Marcar como canjeada", click: function () {
+        if (!confirm("¿Marcar la gift card " + t.codigo + " como canjeada? No se puede deshacer.")) return;
+        pedir("POST", "/giftcards/" + t.id + "/canjear").then(function () { aviso("Listo, quedó canjeada."); cargarGiftCards(); })
+          .catch(function (x) { aviso(x.message); });
+      } }));
+      c.appendChild(el("div", { clase: "tarjeta" }, datos));
+    });
   }
 
   // ---------- arranque ----------

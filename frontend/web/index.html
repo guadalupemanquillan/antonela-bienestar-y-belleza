@@ -13,7 +13,7 @@
 <link rel="icon" href="/web/logo-fondo-claro.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/web/web.css?v=equipos1">
+<link rel="stylesheet" href="/web/web.css?v=regalo2">
 <!--DATOS-ESTRUCTURADOS-->
 </head>
 <body>
@@ -232,10 +232,16 @@
       </span>
       <span class="gift-cara dorso">
         <span class="gift-titulo chico">Regalá bienestar</span>
-        <span class="gift-para">Escribinos y te contamos cómo armarla.</span>
+        <span class="gift-para">Elegí el regalo y la recibís al toque.</span>
       </span>
     </button>
     <p class="nota">Tocala para darla vuelta.</p>
+    <div class="regalo-accion revelar">
+      <button type="button" class="boton" id="regalar" hidden>Regalá una gift card</button>
+      <a class="boton" id="regalo-escribinos" href="https://www.instagram.com/bienestarybellezaa/" target="_blank" rel="noopener">Escribinos para comprarla</a>
+    </div>
+    <!-- La gift card pagada (cuando la clienta vuelve de Mercado Pago) -->
+    <div class="regalo-listo" id="regalo-listo" hidden aria-live="polite"></div>
   </section>
 
   <!-- PAUTAS -->
@@ -321,15 +327,43 @@
 
 <dialog class="ventana" id="v-arrepentimiento" aria-labelledby="t-arrepentimiento">
   <h2 id="t-arrepentimiento">Botón de arrepentimiento</h2>
-  <p>Si pagaste algo a distancia (por ejemplo, una seña o una gift card por transferencia), tenés <strong>10 días corridos</strong> desde el pago para arrepentirte, sin dar motivos y sin costo.</p>
+  <p>Si pagaste algo a distancia (por ejemplo, una seña o una gift card), tenés <strong>10 días corridos</strong> desde el pago para arrepentirte, sin dar motivos y sin costo.</p>
   <p>Escribinos con tu nombre, la fecha del pago y qué pagaste. Te respondemos con un número de trámite.</p>
   <p class="letra-chica">Si el servicio ya se hizo, no corresponde el arrepentimiento. Lo de los turnos y las señas está en "Turnos y cancelaciones".</p>
   <a class="boton" id="arrepentirme" href="https://www.instagram.com/bienestarybellezaa/" target="_blank" rel="noopener">Quiero arrepentirme</a>
   <button type="button" class="boton fantasma" data-cerrar>Cerrar</button>
 </dialog>
 
+<!-- Formulario de la gift card: se paga en Mercado Pago (acá nunca se cargan datos de tarjeta) -->
+<dialog class="ventana" id="v-regalo" aria-labelledby="t-regalo">
+  <h2 id="t-regalo">Regalá bienestar</h2>
+  <form id="form-regalo" class="form-regalo" novalidate>
+    <label>¿Quién la regala?
+      <input name="de" maxlength="60" autocomplete="name" required placeholder="Tu nombre">
+    </label>
+    <label>¿Para quién es?
+      <input name="para" maxlength="60" required placeholder="Nombre de quien la recibe">
+    </label>
+    <fieldset>
+      <legend>¿Qué le regalás?</legend>
+      <div class="opciones-regalo" id="opciones-regalo"></div>
+    </fieldset>
+    <label><span>Un mensaje corto <span class="opcional">(opcional)</span></span>
+      <textarea name="mensaje" maxlength="200" rows="2" placeholder="¡Feliz cumple! Te lo merecés"></textarea>
+    </label>
+    <label>Tu mail o WhatsApp
+      <input name="contacto" maxlength="120" inputmode="email" autocomplete="email" required placeholder="nombre@mail.com o 280 412 3456">
+      <span class="ayuda">Para avisarte si pasa algo con tu compra.</span>
+    </label>
+    <p class="form-error" id="regalo-error" role="alert"></p>
+    <p class="letra-chica" id="regalo-condiciones"></p>
+    <button type="submit" class="boton" id="regalo-pagar">Pagar con Mercado Pago</button>
+    <button type="button" class="boton fantasma" data-cerrar>Ahora no</button>
+  </form>
+</dialog>
+
 <a class="turno-flotante" data-turno href="https://www.instagram.com/bienestarybellezaa/" target="_blank" rel="noopener">Pedí tu turno</a>
 
-<script src="/web/web.js?v=equipos1"></script>
+<script src="/web/web.js?v=regalo2"></script>
 </body>
 </html>

@@ -175,6 +175,17 @@ GET /api/v1/publico  -> { servicios, packs, horario, pautas, contacto }   (nunca
 GET /panel           -> el panel de Antonela (pide login)
 ```
 
+### Gift card con Mercado Pago (UJ-20, DEC-12)
+```
+GET  /api/v1/publico/regalo          -> { venta, modo, vigencia_meses, opciones: [{id, nombre, monto}] }   (sin login)
+POST /api/v1/publico/regalo          <- { de, para, mensaje, opcion_id, contacto }  -> { url_pago, token }   (5 cada 10 min por IP)
+GET  /api/v1/publico/regalo/{token}?pago=<id de MP>  -> { estado, de, para, mensaje, regalo, modo, codigo?, vence? }
+GET|POST /api/v1/mp/aviso            // webhook de MP: se verifica el pago contra la API de MP; firma opcional
+GET  /api/v1/giftcards               -> { estado, tarjetas, servicios }        (login)
+PUT  /api/v1/giftcards/ajustes       <- { opciones: [{tipo: monto|servicio, nombre, monto}], vigencia_meses, modo }  (login)
+POST /api/v1/giftcards/{id}/canjear  (login; solo si está pagada)
+```
+
 ### WhatsApp (M2)
 ```
 GET  /whatsapp/webhook   // verificación de Meta

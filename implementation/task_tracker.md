@@ -24,6 +24,7 @@
 | UJ-6 | UJ | Todo lo anterior por WhatsApp real | M2 | blocked | no | no | Depende de IT-9 |
 | UJ-7 | UJ | Equipo de contenido para Instagram | M3 | completed | yes | no | Día 13: Radar, Guionista, Editora, Diseñadora (adaptado). Una publicación por día en Aprobar ("Para Instagram"), aprobar copia el texto y no publica. Banco de 12 piezas del folleto. Cron `contenido_diario` apagado. Falta: llave de IA y 3 pruebas reales con Antonela |
 | UJ-8 | UJ | Página web mobile-first con su marca + Actualización | M4 | in_progress | yes | no | Web hecha (en `/`, datos en vivo, SEO local). Agente de Actualización hecho (novedades con aprobación). Falta: dominio, fotos reales, WhatsApp nuevo. Publicada en Render como link de prueba |
+| UJ-20 | UJ | Gift card desde la web con Mercado Pago | M4 | in_progress | yes | no | DEC-12. Hecho con MP simulado (156 pruebas, 375 px). Falta: prueba con claves y tarjetas de prueba de MP en Render; para cobrar de verdad, base fija + claves reales de Antonela + valores y vigencia |
 | UJ-9 | UJ | Jefe de web y SEO (Trelew, Google Maps) | M4 | completed | yes | no | Revisión semanal (cron apagado), SEO local en la web, guía de Google Maps en `skills/jefe_web/seo-local-trelew.md` |
 | UJ-13 | UJ | Antonela cierra o abre horarios por chat y la web se actualiza | M4 | completed | yes | no | Skill `cerrar-horarios`; no toca turnos dados, avisa |
 | UJ-14 | UJ | Promociones del día en la web, pedidas por chat | M4 | completed | yes | no | Skill `publicar-promo`; con OK; se van solas al vencer |
@@ -43,7 +44,7 @@
 - **M0 Base:** IT-1, IT-2, IT-8, IT-13, IT-11, IT-5, IT-6, IT-7, IT-12 (IT-3 e IT-4 cuando haya cuentas).
 - **M1 Turnos:** UJ-1 a UJ-5.
 - **M2 WhatsApp real:** IT-9, UJ-6.
-- **M3 Contenido:** UJ-7, UJ-15 a UJ-19. **M4 Web:** UJ-8, UJ-9. **M5 Fidelización:** UJ-10 a UJ-12.
+- **M3 Contenido:** UJ-7, UJ-15 a UJ-19. **M4 Web:** UJ-8, UJ-9, UJ-13, UJ-14, UJ-20. **M5 Fidelización:** UJ-10 a UJ-12.
 - **M6 Opera solo:** IT-10, IT-14, IT-15.
 
 Correr `/review` al cerrar cada milestone. Cada agente se prueba con 3 pedidos reales antes de pasar al siguiente (regla del curso, Día 15).
